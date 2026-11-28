@@ -32,6 +32,7 @@ MLP 3 個（C）の学習。状態 [V, m, h, n, I] の集まりから 3 つの�
         --pre-iters 300 --dagger 1 --dagger-iters 200 --dagger-n 8 --dagger-ms 100
 """
 import argparse
+import csv
 import json
 import math
 import os
@@ -215,6 +216,9 @@ def main():
     p.add_argument('--device', default='cpu', help='cpu か cuda（cuda:0 など）')
     p.add_argument('--threads', type=int, default=2)
     p.add_argument('--force', action='store_true', help='学習済み（metrics.json がある）でもやり直す')
+    p.add_argument('--eval-only', action='store_true',
+                   help='学習せず、保存済みの重み（model_b*.pt）と val_history.csv から採点・図・metrics.json だけ作る'
+                        '（学習は終わったが最後の採点で止まったとき用）')
     # モデル（既定値は m3_hdf）
     p.add_argument('--H', type=int, default=128, help='各ブロックの隠れ層の幅')
     p.add_argument('--layers', type=int, default=2, help='各ブロックの隠れ層の数')
@@ -250,16 +254,30 @@ def main():
         return
     os.makedirs(run_dir, exist_ok=True)
     sys.stdout = Tee(os.path.join(run_dir, 'train.log'))
-    with open(os.path.join(run_dir, 'config.json'), 'w', encoding='utf-8') as f:
-        json.dump(vars(a), f, ensure_ascii=False, indent=1)
+    if not a.eval_only:     # --eval-only では学習時の config.json を残す
+        with open(os.path.join(run_dir, 'config.json'), 'w', encoding='utf-8') as f:
+            json.dump(vars(a), f, ensure_ascii=False, indent=1)
     torch.set_num_threads(a.threads)
     if a.device != 'cpu':
         torch.set_default_device(a.device)
         torch.backends.cuda.matmul.allow_tf32 = False      # 精度を CPU とそろえる
         torch.backends.cudnn.allow_tf32 = False
 
-    best, t0 = train(a, run_dir)
-    sec_train = time.time() - t0
+    if a.eval_only:
+        # 学習中の validate と同じ規則（(n100, mean) が真に大きいときだけ更新 = 同点なら早い時点）で最良の時点を読み直す
+        t0 = time.time()
+        best = (-1, -1.0, 0)
+        with open(os.path.join(run_dir, 'val_history.csv'), encoding='utf-8') as f:
+            for row in list(csv.reader(f))[1:]:
+                r = (int(row[1]), float(row[2]), int(row[0]))
+                if r[:2] > best[:2]:
+                    best = r
+        print('--eval-only: 学習はしない。検証で最良の時点 it {}（{} 本・平均 {:.3f}）の重みを採点する'.format(
+            best[2], best[0], best[1]), flush=True)
+        sec_train = None
+    else:
+        best, t0 = train(a, run_dir)
+        sec_train = time.time() - t0
     # 検証で最良の重みを float64 で読み直し、検証・テストの全電流の応答を保存して採点する
     model = MLP3.load(os.path.join(run_dir, 'model')).to(torch.get_default_device())
     res = evaluate(model, run_dir, ('val', 'test'), label=a.tag + ' (best)')

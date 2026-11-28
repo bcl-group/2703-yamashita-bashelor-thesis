@@ -33,7 +33,14 @@ uv run python -X utf8 experiments/mlp3/train.py --tag m3_hdf_s0 --seed 0 --devic
 学内サーバでは、ジョブ一覧を並列に回す:
 
 ```bash
-nohup bash experiments/mlp3/run_server.sh experiments/mlp3/jobs/m3_b16k.txt 4 > results/mlp3/run_server.out 2>&1 &
+mkdir -p results/mlp3
+CUDA_VISIBLE_DEVICES=1 nohup bash experiments/mlp3/run_server.sh experiments/mlp3/jobs/m3_b16k.txt 4 > results/mlp3/run_server.out 2>&1 &
+```
+
+学習は終わったが最後の採点・図で止まったとき（重み `model_b*.pt` と `val_history.csv` が残っている）は、学習し直さずに `--eval-only` で採点・図・`metrics.json` だけ作る。ログは上書きせず追記する:
+
+```bash
+CUDA_VISIBLE_DEVICES=1 nohup bash experiments/mlp3/run_server.sh experiments/mlp3/jobs/m3_b16k.txt 4 --eval-only > results/mlp3/run_server_eval.out 2>&1 &
 ```
 
 既定値は `m3_hdf`（128×2 × 3、SiLU、積の特徴あり、苦手な電流 256 本、事前学習 5 万回 + DAgger 3 回 × 2 万回）。動作確認は `train.py` の先頭の「動作確認」の引数で CPU 数分。

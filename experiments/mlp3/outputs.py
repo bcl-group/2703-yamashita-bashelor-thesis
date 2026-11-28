@@ -41,7 +41,8 @@ MAX_PLOT_POINTS = 200_000            # これより長い電流は、図だけ�
 
 def rate_lims(v_lim):
     # 速度定数の縦軸: V が v_lim の範囲を動いたときの HH の式の最大値（速度定数ごとに、全電流で共通）
-    ab = hh.rates(torch.linspace(*v_lim, 2001, dtype=torch.float64)).numpy()
+    # device='cpu' を明示する: train.py は torch.set_default_device('cuda') にするので、指定しないと GPU に作られ .numpy() が失敗する
+    ab = hh.rates(torch.linspace(*v_lim, 2001, dtype=torch.float64, device='cpu')).numpy()
     return [(0.0, float(1.05 * ab[:, c].max())) for c in range(6)]
 
 
@@ -104,7 +105,7 @@ def read_responses(path, ref):
         out.append({'name': name, 'I': ref.I[i, :e - s],
                     'V_true': Vt, 'V_pred': d['V'][s:e],
                     'g_true': np.stack([ref.m[i], ref.h[i], ref.n[i]], 1), 'g_pred': d['g'][s:e],
-                    'ab_true': hh.rates(torch.from_numpy(Vt[:-1])).numpy(), 'ab_pred': d['ab'][s:e - 1]})
+                    'ab_true': hh.rates(torch.from_numpy(Vt[:-1])).cpu().numpy(), 'ab_pred': d['ab'][s:e - 1]})
     return out
 
 
