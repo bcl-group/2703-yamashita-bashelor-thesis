@@ -6,6 +6,9 @@ MLP 3 個（C）の学習。状態 [V, m, h, n, I] の集まりから 3 つの�
         L1 = mean(((Block1(V) - αβ) / σ_1)^2)                         σ: 正解の標準偏差（標準化）
         L2 = mean(((Block2(αβ, g) - Δg) / σ_2)^2)                     入力の αβ は式の値
         L3 = Huber((Block3(g, V, I) - ΔV) / max(|ΔV|, pre_rel))       相対誤差（pre_rel = 0 なら L1, L2 と同じ形）
+        thr_lam > 0 または thr_mu > 0 のとき（閾値の少し下を重く見る。どちらも 0 なら上の L3 と同じ計算）:
+        L3 = Σ w_i Huber(e_i) / Σ w_i + thr_mu · (Σ s_i e_i / Σ s_i)^2,   e_i: 上の相対誤差
+             s_i = exp(-(V_i - thr_vc)^2 / (2 thr_sv^2)) · [|ΔV_i| < thr_dmax],   w_i = 1 + thr_lam · s_i
 
 学習の流れ:
     1. 状態を集める: 通常の電流 bank 本 × ep_ms の HH の軌道 + 苦手な電流 hard 本 × hard_ms（hard_stride ごと）
@@ -123,7 +126,17 @@ def losses(model, x, a):
     t3 = hh.d_V(g, V, I).float()
     if a.pre_rel > 0:
         e3 = (y3[:, 0] - t3) / t3.abs().clamp(min=a.pre_rel)
-        l3 = nn.functional.huber_loss(e3, torch.zeros_like(e3), delta=1.0)
+        if a.thr_lam > 0 or a.thr_mu > 0:
+            # 閾値の少し下でゆっくり動く状態の度合い s ∈ [0, 1]（V が thr_vc 付近、かつ |ΔV| < thr_dmax）
+            s = torch.exp(-(V.float() - a.thr_vc) ** 2 / (2 * a.thr_sv ** 2)) * (t3.abs() < a.thr_dmax).float()
+            w = 1 + a.thr_lam * s
+            h = nn.functional.huber_loss(e3, torch.zeros_like(e3), delta=1.0, reduction='none')
+            l3 = (w * h).sum() / w.sum()                                  # 重み付きの相対誤差
+            if a.thr_mu > 0:
+                bias = (s * e3).sum() / s.sum().clamp(min=1.0)            # 閾値の少し下での偏り（符号付きの平均）
+                l3 = l3 + a.thr_mu * bias ** 2
+        else:
+            l3 = nn.functional.huber_loss(e3, torch.zeros_like(e3), delta=1.0)
     else:
         l3 = (((y3[:, 0] - t3) / model.b3.os_[0]) ** 2).mean()
     return l1, l2, l3
@@ -241,6 +254,11 @@ def main():
     p.add_argument('--pre-sv', type=float, default=2.0, help='V に足す雑音の標準偏差 [mV]')
     p.add_argument('--pre-sg', type=float, default=0.02, help='ゲートに足す雑音の標準偏差')
     p.add_argument('--pre-rel', type=float, default=0.02, help='>0 なら ΔV を相対誤差の Huber で学習（値は下限 [mV]）')
+    p.add_argument('--thr-lam', type=float, default=0.0, help='L3 で閾値の少し下の状態に掛ける重みの強さ λ（0 なら重みなし）')
+    p.add_argument('--thr-mu', type=float, default=0.0, help='L3 に足す、閾値の少し下での偏りの項の強さ μ（0 なら足さない）')
+    p.add_argument('--thr-vc', type=float, default=-60.0, help='重みの中心 [mV]')
+    p.add_argument('--thr-sv', type=float, default=4.0, help='重みの幅（ガウスの標準偏差）[mV]')
+    p.add_argument('--thr-dmax', type=float, default=0.05, help='「ゆっくり動く」とみなす |ΔV| の上限 [mV/ステップ]')
     p.add_argument('--dagger', type=int, default=3, help='DAgger の回数')
     p.add_argument('--dagger-iters', type=int, default=20000)
     p.add_argument('--dagger-n', type=int, default=256, help='DAgger で回す電流の本数（半分は通常、半分は苦手な電流）')

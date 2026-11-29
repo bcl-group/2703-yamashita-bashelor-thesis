@@ -1,0 +1,17 @@
+# C（MLP 3 個）のブロック 3 の損失で、閾値の少し下を重く見る（2026-11-29）。1 行 = experiments/mlp3/train.py の引数 1 本分。
+# 切り分け（experiments/mlp3/ablate_blocks.py）で、ゆっくりしたランプの遅れはブロック 3（ΔV）が主な原因と分かったため。
+# 基準: m3_v2f05d_h4k_b16k（jobs/m3_b16k.txt）。変更点はブロック 3 の損失だけ:
+#   --thr-lam 10: V が -60 mV 付近（幅 4 mV）で |ΔV| < 0.05 mV の状態の Huber に重み 1 + 10 s を掛ける
+#   --thr-mu 1  : その状態での相対誤差の符号付きの平均の 2 乗を足す（偏りを罰する）
+# seed 0〜9 は基準と同じなので、seed ごとに基準と比べられる
+# 使い方: bash experiments/mlp3/run_server.sh experiments/mlp3/jobs/m3_thr.txt 4
+--tag m3_v2f05d_h4k_b16k_thr_s0 --seed 0 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 1
+--tag m3_v2f05d_h4k_b16k_thr_s1 --seed 1 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 1
+--tag m3_v2f05d_h4k_b16k_thr_s2 --seed 2 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 1
+--tag m3_v2f05d_h4k_b16k_thr_s3 --seed 3 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 1
+--tag m3_v2f05d_h4k_b16k_thr_s4 --seed 4 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 1
+--tag m3_v2f05d_h4k_b16k_thr_s5 --seed 5 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 1
+--tag m3_v2f05d_h4k_b16k_thr_s6 --seed 6 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 1
+--tag m3_v2f05d_h4k_b16k_thr_s7 --seed 7 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 1
+--tag m3_v2f05d_h4k_b16k_thr_s8 --seed 8 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 1
+--tag m3_v2f05d_h4k_b16k_thr_s9 --seed 9 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 1
