@@ -9,6 +9,13 @@ MLP 3 個（C）の学習。状態 [V, m, h, n, I] の集まりから 3 つの�
         thr_lam > 0 または thr_mu > 0 のとき（閾値の少し下を重く見る。どちらも 0 なら上の L3 と同じ計算）:
         L3 = Σ w_i Huber(e_i) / Σ w_i + thr_mu · (Σ s_i e_i / Σ s_i)^2,   e_i: 上の相対誤差
              s_i = exp(-(V_i - thr_vc)^2 / (2 thr_sv^2)) · [|ΔV_i| < thr_dmax],   w_i = 1 + thr_lam · s_i
+        閾値の項だけ相対誤差の下限を thr_eps にできる（e'_i = (Block3 - ΔV) / max(|ΔV|, thr_eps)。省略時は pre_rel で上と同じ）:
+        L3 = (Σ Huber(e_i) + thr_lam Σ s_i Huber(e'_i)) / Σ w_i + thr_mu · (Σ s_i e'_i / Σ s_i)^2
+    cl_lam > 0 のとき、cl_start 回目より後で閉ループの損失を足す（3 ブロックを続けて回した V の誤差で学ぶ）:
+        L_cl = mean_{b,k} Huber((V̂_k - V_k) / cl_sv),  k = 1..cl_k
+             在庫から状態を cl_batch 個取り（雑音なし）、電流はその状態の I のまま cl_k ステップ、
+             モデル（勾配あり、float32）と HH の式（float64）の両方で回して V を比べる
+        損失 = L1 + L2 + L3 + cl_lam · L_cl
 
 学習の流れ:
     1. 状態を集める: 通常の電流 bank 本 × ep_ms の HH の軌道 + 苦手な電流 hard 本 × hard_ms（hard_stride ごと）
@@ -131,9 +138,15 @@ def losses(model, x, a):
             s = torch.exp(-(V.float() - a.thr_vc) ** 2 / (2 * a.thr_sv ** 2)) * (t3.abs() < a.thr_dmax).float()
             w = 1 + a.thr_lam * s
             h = nn.functional.huber_loss(e3, torch.zeros_like(e3), delta=1.0, reduction='none')
-            l3 = (w * h).sum() / w.sum()                                  # 重み付きの相対誤差
+            if a.thr_eps is None or a.thr_eps == a.pre_rel:
+                e3t, ht = e3, h
+            else:                                                         # 閾値の項だけ下限 thr_eps の相対誤差
+                e3t = (y3[:, 0] - t3) / t3.abs().clamp(min=a.thr_eps)
+                ht = nn.functional.huber_loss(e3t, torch.zeros_like(e3t), delta=1.0, reduction='none')
+            # 重み付きの相対誤差（thr_eps 省略時は前と同じ式 Σ w h / Σ w）
+            l3 = (w * h).sum() / w.sum() if ht is h else (h + a.thr_lam * s * ht).sum() / w.sum()
             if a.thr_mu > 0:
-                bias = (s * e3).sum() / s.sum().clamp(min=1.0)            # 閾値の少し下での偏り（符号付きの平均）
+                bias = (s * e3t).sum() / s.sum().clamp(min=1.0)           # 閾値の少し下での偏り（符号付きの平均）
                 l3 = l3 + a.thr_mu * bias ** 2
         else:
             l3 = nn.functional.huber_loss(e3, torch.zeros_like(e3), delta=1.0)
@@ -142,9 +155,27 @@ def losses(model, x, a):
     return l1, l2, l3
 
 
-def sample_idx(n_all, a, rng, hard_rng):
+def loss_cl(model, x0, a):
+    # 閉ループの損失。x0: (B, 5) 在庫の状態。電流は x0 の I のまま cl_k ステップ回し、V の誤差の Huber の平均を返す
+    with torch.no_grad():
+        V, g, I = x0[:, 0].double(), x0[:, 1:4].double(), x0[:, 4].double()
+        Vt = []
+        for _ in range(a.cl_k):                                           # HH の式（float64）
+            V, g = V + hh.d_V(g, V, I), g + hh.d_gates(hh.rates(V), g)
+            Vt.append(V)
+        Vt = torch.stack(Vt, 1).float()                                   # (B, cl_k)
+    V, g, I = x0[:, 0].float(), x0[:, 1:4].float(), x0[:, 4].float()
+    Vp = []
+    for _ in range(a.cl_k):                                               # モデル（勾配あり）
+        V, g, _ = model.step(V, g, I)
+        Vp.append(V)
+    e = (torch.stack(Vp, 1) - Vt) / a.cl_sv                               # (B, cl_k)
+    return nn.functional.huber_loss(e, torch.zeros_like(e), delta=1.0)
+
+
+def sample_idx(n_all, a, rng, hard_rng, B=None):
     # ミニバッチの添字 (B,)。hard_frac > 0 なら B × hard_frac 個を苦手な電流の状態から、残りを全体から一様に取る
-    B = a.pre_batch
+    B = a.pre_batch if B is None else B
     if hard_rng is None or a.hard_frac <= 0:
         return torch.from_numpy(rng.integers(0, n_all, size=B))
     nh = int(round(B * a.hard_frac))
@@ -208,16 +239,20 @@ def train(a, run_dir):
             it += 1
             x = perturb(X[sample_idx(X.shape[0], a, rng, hard_rng)].double(), a)
             l1, l2, l3 = losses(model, x, a)
+            lc = torch.zeros((), device=l1.device)
+            if a.cl_lam > 0 and it > a.cl_start:
+                lc = a.cl_lam * loss_cl(model, X[sample_idx(X.shape[0], a, rng, hard_rng, a.cl_batch)], a)
             opt.zero_grad()
-            (l1 + l2 + l3).backward()
+            (l1 + l2 + l3 + lc).backward()
             opt.step()
-            acc = acc + torch.stack([l1, l2, l3]).detach()
+            acc = acc + torch.stack([l1, l2, l3, lc]).detach()
             if it % LOSS_EVERY == 0:
                 loss_rows.append((it, lr, *(acc / LOSS_EVERY).tolist()))
                 acc = 0.0
             if it % PRINT_EVERY == 0:
-                print('it {:6d} loss ブロック1 {:.2e} ブロック2 {:.2e} ブロック3 {:.2e}  ({:.0f} s)'.format(
-                    it, l1.item(), l2.item(), l3.item(), time.time() - t0), flush=True)
+                print('it {:6d} loss ブロック1 {:.2e} ブロック2 {:.2e} ブロック3 {:.2e}{}  ({:.0f} s)'.format(
+                    it, l1.item(), l2.item(), l3.item(),
+                    '  閉ループ {:.2e}'.format(lc.item()) if a.cl_lam > 0 else '', time.time() - t0), flush=True)
     validate(it)
     return best, t0
 
@@ -259,6 +294,12 @@ def main():
     p.add_argument('--thr-vc', type=float, default=-60.0, help='重みの中心 [mV]')
     p.add_argument('--thr-sv', type=float, default=4.0, help='重みの幅（ガウスの標準偏差）[mV]')
     p.add_argument('--thr-dmax', type=float, default=0.05, help='「ゆっくり動く」とみなす |ΔV| の上限 [mV/ステップ]')
+    p.add_argument('--thr-eps', type=float, default=None, help='閾値の項だけに使う相対誤差の下限 [mV]（省略時は --pre-rel）')
+    p.add_argument('--cl-lam', type=float, default=0.0, help='閉ループの損失の強さ（0 なら使わない）')
+    p.add_argument('--cl-k', type=int, default=100, help='閉ループで回すステップ数（100 = 1 ms）')
+    p.add_argument('--cl-batch', type=int, default=1024, help='閉ループの損失に使う開始状態の個数')
+    p.add_argument('--cl-sv', type=float, default=0.1, help='閉ループの V の誤差の尺度 [mV]（Huber の折れ目）')
+    p.add_argument('--cl-start', type=int, default=50000, help='この回数より後で閉ループの損失を足す（既定は事前学習の後）')
     p.add_argument('--dagger', type=int, default=3, help='DAgger の回数')
     p.add_argument('--dagger-iters', type=int, default=20000)
     p.add_argument('--dagger-n', type=int, default=256, help='DAgger で回す電流の本数（半分は通常、半分は苦手な電流）')

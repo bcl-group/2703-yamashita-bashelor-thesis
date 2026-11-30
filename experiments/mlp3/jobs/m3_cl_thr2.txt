@@ -1,0 +1,39 @@
+# C（MLP 3 個）でランプの遅れを直す 2 つの工夫を、片方ずつと両方で試す（2026-11-30）。1 行 = experiments/mlp3/train.py の引数 1 本分。
+# 基準: m3_v2f05d_h4k_b16k（jobs/m3_b16k.txt）。前回の m3_thr（λ=10、μ=1）は効かなかった（項が L3 全体に比べて小さすぎた見込み）。
+#   _cl    : 閉ループの損失だけ。5 万回目より後、在庫の状態 1,024 個から電流一定で 100 ステップ（1 ms）回し、
+#            V の誤差 / 0.1 mV の Huber を足す（--cl-lam 1）
+#   _thr2  : 閾値の重みを強めただけ。閾値の項だけ相対誤差の下限を 0.02 → 0.002 mV に、偏りの項を μ = 1 → 100 に（λ = 10 のまま）
+#   _clthr2: 両方
+# seed 0〜9 は基準と同じ。seed ごとに 3 設定を並べて回すので、途中までの結果でも比べられる
+# GPU 1 枚に 2 本ずつ（1 枚に 4 本並列だと GPU のメモリ不足で落ちる）。30 本 × 約 2.5〜3 時間 / 2 本 ≈ 40 時間
+# 使い方: bash experiments/mlp3/run_server.sh experiments/mlp3/jobs/m3_cl_thr2.txt 2
+--tag m3_v2f05d_h4k_b16k_cl_s0 --seed 0 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1
+--tag m3_v2f05d_h4k_b16k_thr2_s0 --seed 0 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clthr2_s0 --seed 0 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_cl_s1 --seed 1 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1
+--tag m3_v2f05d_h4k_b16k_thr2_s1 --seed 1 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clthr2_s1 --seed 1 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_cl_s2 --seed 2 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1
+--tag m3_v2f05d_h4k_b16k_thr2_s2 --seed 2 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clthr2_s2 --seed 2 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_cl_s3 --seed 3 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1
+--tag m3_v2f05d_h4k_b16k_thr2_s3 --seed 3 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clthr2_s3 --seed 3 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_cl_s4 --seed 4 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1
+--tag m3_v2f05d_h4k_b16k_thr2_s4 --seed 4 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clthr2_s4 --seed 4 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_cl_s5 --seed 5 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1
+--tag m3_v2f05d_h4k_b16k_thr2_s5 --seed 5 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clthr2_s5 --seed 5 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_cl_s6 --seed 6 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1
+--tag m3_v2f05d_h4k_b16k_thr2_s6 --seed 6 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clthr2_s6 --seed 6 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_cl_s7 --seed 7 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1
+--tag m3_v2f05d_h4k_b16k_thr2_s7 --seed 7 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clthr2_s7 --seed 7 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_cl_s8 --seed 8 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1
+--tag m3_v2f05d_h4k_b16k_thr2_s8 --seed 8 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clthr2_s8 --seed 8 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_cl_s9 --seed 9 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1
+--tag m3_v2f05d_h4k_b16k_thr2_s9 --seed 9 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clthr2_s9 --seed 9 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --thr-lam 10 --thr-mu 100 --thr-eps 0.002

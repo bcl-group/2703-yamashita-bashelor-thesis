@@ -54,14 +54,14 @@ def _safe(name):
 
 def save_loss(run_dir, loss_rows, val_rows, dagger_its):
     """
-    loss_rows: [(it, lr, loss_b1, loss_b2, loss_b3)]（数百回ごとの平均）
+    loss_rows: [(it, lr, loss_b1, loss_b2, loss_b3, loss_cl)]（数百回ごとの平均。loss_cl は閉ループの損失 × cl_lam、使わないときは 0）
     val_rows : [(it, n100, mean, gamma)]（検証 32 本の採点）
     """
     with open(os.path.join(run_dir, 'loss.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
-        w.writerow(['it', 'lr', 'loss_b1', 'loss_b2', 'loss_b3', 'loss_total'])
+        w.writerow(['it', 'lr', 'loss_b1', 'loss_b2', 'loss_b3', 'loss_cl', 'loss_total'])
         for r in loss_rows:
-            w.writerow([*r, r[2] + r[3] + r[4]])
+            w.writerow([*r, sum(r[2:])])
     with open(os.path.join(run_dir, 'val_history.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['it', 'n100', 'mean_match', 'gamma'])
@@ -71,7 +71,9 @@ def save_loss(run_dir, loss_rows, val_rows, dagger_its):
         L = np.array(loss_rows, dtype=float)
         for j, lab in enumerate(['ブロック 1（αβ）', 'ブロック 2（Δm, Δh, Δn）', 'ブロック 3（ΔV）']):
             ax[0].semilogy(L[:, 0], L[:, 2 + j], label=lab)
-        ax[0].semilogy(L[:, 0], L[:, 2:5].sum(1), 'k', lw=1, label='合計')
+        if L.shape[1] > 5 and (L[:, 5] > 0).any():
+            ax[0].semilogy(L[:, 0], np.where(L[:, 5] > 0, L[:, 5], np.nan), label='閉ループ（× cl_lam）')
+        ax[0].semilogy(L[:, 0], L[:, 2:].sum(1), 'k', lw=1, label='合計')
     ax[0].set_ylabel('学習の損失')
     ax[0].legend(fontsize=8)
     if val_rows:
