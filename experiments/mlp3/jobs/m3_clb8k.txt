@@ -1,0 +1,28 @@
+# m3_cl_thr2 の閉ループの損失で、開始状態の個数 --cl-batch を 1,024 → 8,192 に増やした版（2026-11-30）。1 行 = train.py の引数 1 本分。
+#   _clb8k     : 閉ループの損失だけ（m3_cl_thr2 の _cl と同じで、--cl-batch 8192）
+#   _clthr2b8k : 閉ループ + 閾値の重みを強める（_clthr2 と同じで、--cl-batch 8192）
+#   閾値の重みだけ（_thr2）は閉ループを使わず --cl-batch が効かないので、m3_cl_thr2 の _thr2 をそのまま比べる相手にする
+# GPU のメモリ: 逆伝播用に残す途中の値は 1 個 × 1 ステップあたり 6.5 KB（手元で測定）→ 8,192 個 × 100 ステップで 5.3 GB。
+#   在庫などで 1 本 最大 10 GB ほど使う（m3_thr で 4 本並列にして落ちたときの記録）ので、1 本 約 16 GB になり 2 本並列は 32 GB に収まらない。
+#   そのため 1 本ずつ回す（並列数 1）。20 本。m3_cl_thr2 が終わってから回す
+# 使い方: bash experiments/mlp3/run_server.sh experiments/mlp3/jobs/m3_clb8k.txt 1
+--tag m3_v2f05d_h4k_b16k_clb8k_s0 --seed 0 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192
+--tag m3_v2f05d_h4k_b16k_clthr2b8k_s0 --seed 0 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clb8k_s1 --seed 1 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192
+--tag m3_v2f05d_h4k_b16k_clthr2b8k_s1 --seed 1 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clb8k_s2 --seed 2 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192
+--tag m3_v2f05d_h4k_b16k_clthr2b8k_s2 --seed 2 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clb8k_s3 --seed 3 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192
+--tag m3_v2f05d_h4k_b16k_clthr2b8k_s3 --seed 3 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clb8k_s4 --seed 4 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192
+--tag m3_v2f05d_h4k_b16k_clthr2b8k_s4 --seed 4 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clb8k_s5 --seed 5 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192
+--tag m3_v2f05d_h4k_b16k_clthr2b8k_s5 --seed 5 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clb8k_s6 --seed 6 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192
+--tag m3_v2f05d_h4k_b16k_clthr2b8k_s6 --seed 6 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clb8k_s7 --seed 7 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192
+--tag m3_v2f05d_h4k_b16k_clthr2b8k_s7 --seed 7 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clb8k_s8 --seed 8 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192
+--tag m3_v2f05d_h4k_b16k_clthr2b8k_s8 --seed 8 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
+--tag m3_v2f05d_h4k_b16k_clb8k_s9 --seed 9 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192
+--tag m3_v2f05d_h4k_b16k_clthr2b8k_s9 --seed 9 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --cl-batch 8192 --thr-lam 10 --thr-mu 100 --thr-eps 0.002
