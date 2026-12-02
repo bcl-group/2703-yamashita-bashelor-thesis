@@ -68,21 +68,74 @@ def features(s, I):
     return u.reshape(B * NC, D_IN)
 
 
+def group_ids(share):
+    """
+    区画ごとに、どの重みを使うかの番号 (19,) を返す。
+      all  : 全区画で 1 つの MLP（従来どおり）
+      kind : チャネルの持ち方で 4 種類（0: 両端の passive、1: Ca だけの樹状突起、2: Na を持つ樹状突起、3: 細胞体）
+      param: チャネルのパラメータ（g と phi）が同じ区画どうしで共有（12 種類）
+      none : 区画ごとに別の MLP（19 個）
+    """
+    T = tt.T
+    if share == 'all':
+        return [0] * NC
+    if share == 'none':
+        return list(range(NC))
+    if share == 'kind':
+        return [3 if i == SOMA else 2 if T.g_Na[i] > 0 else 1 if T.g_Ca[i] > 0 else 0 for i in range(NC)]
+    if share == 'param':
+        keys = ['g_Na', 'g_K_DR', 'g_K_A', 'g_K_C', 'g_K_AHP', 'g_Ca', 'g_leak', 'phi']
+        tup = [tuple(float(getattr(T, k)[i]) for k in keys) for i in range(NC)]
+        uniq = list(dict.fromkeys(tup))
+        return [uniq.index(t) for t in tup]
+    raise ValueError(share)
+
+
 class Model(nn.Module):
-    def __init__(self, W=128, L=2):
+    """
+    区画ごとの Markov MLP。share で重みの共有の仕方を選ぶ（group_ids）。入力（one-hot を含む 33 次元）と幅・層の数は共通。
+    share = 'all' は従来の 1 つの MLP（nn.Sequential）で、それ以外は種類ごとの重みを (種類の数, 入力, 出力) に積んで
+    区画ごとに選び、einsum でまとめて計算する（B 個の細胞 × 19 区画を 1 回で）。
+    """
+    def __init__(self, W=128, L=2, share='all'):
         super().__init__()
-        layers, d = [], D_IN
-        for _ in range(L):
-            layers += [nn.Linear(d, W), nn.SiLU()]
-            d = W
-        layers.append(nn.Linear(d, D_OUT))
-        self.net = nn.Sequential(*layers)
+        self.share = share
         self.register_buffer('scale', torch.ones(D_OUT))   # 増分の標準偏差（学習データから）
-        self.cfg = {'W': W, 'L': L}
+        self.cfg = {'W': W, 'L': L, 'share': share}
+        if share == 'all':
+            layers, d = [], D_IN
+            for _ in range(L):
+                layers += [nn.Linear(d, W), nn.SiLU()]
+                d = W
+            layers.append(nn.Linear(d, D_OUT))
+            self.net = nn.Sequential(*layers)
+            return
+        gid = group_ids(share)
+        n_g = max(gid) + 1
+        self.register_buffer('gid', torch.as_tensor(gid))
+        dims = [D_IN] + [W] * L + [D_OUT]
+        self.Ws, self.bs = nn.ParameterList(), nn.ParameterList()
+        for d_in, d_out in zip(dims[:-1], dims[1:]):
+            # nn.Linear と同じ初期化（一様分布 ±1/√入力次元）を種類ごとに
+            bound = 1.0 / d_in ** 0.5
+            self.Ws.append(nn.Parameter(torch.empty(n_g, d_in, d_out).uniform_(-bound, bound)))
+            self.bs.append(nn.Parameter(torch.empty(n_g, d_out).uniform_(-bound, bound)))
+
+    def raw(self, u):
+        """u: (B×19, 33) -> 標準化した増分 (B×19, 11)"""
+        if self.share == 'all':
+            return self.net(u)
+        x = u.reshape(-1, NC, D_IN)
+        last = len(self.Ws) - 1
+        for k, (W, b) in enumerate(zip(self.Ws, self.bs)):
+            x = torch.einsum('bnd,nde->bne', x, W[self.gid]) + b[self.gid]   # 区画 n は種類 gid[n] の重み
+            if k < last:
+                x = nn.functional.silu(x)
+        return x.reshape(-1, D_OUT)
 
     def delta(self, s, I):
         B = s[0].shape[0]
-        return (self.net(features(s, I)) * self.scale).reshape(B, NC, D_OUT)
+        return (self.raw(features(s, I)) * self.scale).reshape(B, NC, D_OUT)
 
     def step(self, s, I):
         V, xi, G = s
@@ -156,7 +209,9 @@ def train(a):
     pool_I = torch.as_tensor(Itr, dtype=torch.float32)
     to64 = lambda x: x.to(dev, torch.float64)   # noqa: E731
     P64 = tt.Params(dev, torch.float64)
-    model = Model(a.W, a.L).to(dev)
+    model = Model(a.W, a.L, a.share).to(dev)
+    print('重みの共有:', a.share, ' 区画ごとの種類:', group_ids(a.share),
+          ' パラメータ数:', sum(p.numel() for p in model.parameters()), flush=True)
     with torch.no_grad():
         j = torch.as_tensor(rng.integers(0, len(pool_X), 20000))
         d = exact_delta(unflat(to64(pool_X[j])), to64(pool_I[j]), P64).reshape(-1, D_OUT)
@@ -200,7 +255,7 @@ def train(a):
             with torch.no_grad():
                 y = (exact_delta(s64, I64, P64) / model.scale.double()).float()
             s32 = tuple(x.float() for x in s64)
-            pred = model.net(features(s32, I64.float())).reshape(-1, NC, D_OUT)
+            pred = model.raw(features(s32, I64.float())).reshape(-1, NC, D_OUT)
             w = torch.ones(NC, 1, device=dev)
             w[SOMA] = a.soma_w
             loss = (((pred - y) ** 2) * w).mean()
@@ -254,6 +309,8 @@ def main():
     ap.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
     ap.add_argument('--W', type=int, default=128)
     ap.add_argument('--L', type=int, default=2)
+    ap.add_argument('--share', default='all', choices=['all', 'kind', 'param', 'none'],
+                    help='重みの共有: all 全区画で 1 つ / kind 4 種類 / param パラメータが同じ区画どうし / none 区画ごと')
     ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--batch', type=int, default=1024, help='1 回の更新で使う細胞の状態の数（行は × 19）')
     ap.add_argument('--iters', type=int, default=20000)
