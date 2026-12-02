@@ -1,0 +1,13 @@
+# 閉ループの損失だけ（m3_cl_thr2 の _cl と同じ。--cl-lam 1、--cl-batch 1024）で、活性化関数を ReLU にした版（2026-12-02）。1 行 = train.py の引数 1 本分。
+#   比べる相手: _cl（SiLU、同じ seed）。3 つのブロックすべてが ReLU になる
+#   GPU のメモリは _cl と同じ（1 本 最大 10 GB ほど）なので、1 枚に 2 本ずつ
+--tag m3_v2f05d_h4k_b16k_cl_relu_s0 --seed 0 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --act relu
+--tag m3_v2f05d_h4k_b16k_cl_relu_s1 --seed 1 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --act relu
+--tag m3_v2f05d_h4k_b16k_cl_relu_s2 --seed 2 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --act relu
+--tag m3_v2f05d_h4k_b16k_cl_relu_s3 --seed 3 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --act relu
+--tag m3_v2f05d_h4k_b16k_cl_relu_s4 --seed 4 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --act relu
+--tag m3_v2f05d_h4k_b16k_cl_relu_s5 --seed 5 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --act relu
+--tag m3_v2f05d_h4k_b16k_cl_relu_s6 --seed 6 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --act relu
+--tag m3_v2f05d_h4k_b16k_cl_relu_s7 --seed 7 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --act relu
+--tag m3_v2f05d_h4k_b16k_cl_relu_s8 --seed 8 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --act relu
+--tag m3_v2f05d_h4k_b16k_cl_relu_s9 --seed 9 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --cl-lam 1 --act relu
