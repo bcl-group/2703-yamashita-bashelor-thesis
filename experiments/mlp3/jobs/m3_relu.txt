@@ -1,0 +1,13 @@
+# 基準 m3_v2f05d_h4k_b16k（m3_b16k.txt。閉ループの損失なし）と同じ条件で、活性化関数を ReLU にした版（2026-12-03）。1 行 = train.py の引数 1 本分。
+#   比べる相手: m3_v2f05d_h4k_b16k_s*（SiLU）と m3_v2f05d_h4k_b16k_cl_relu_s*（ReLU + 閉ループ）。3 つのブロックすべてが ReLU になる
+#   1 本 約 2.5 時間（うち状態を作るのが約 2 時間）、GPU のメモリは 1 本 最大 10 GB ほど
+--tag m3_v2f05d_h4k_b16k_relu_s0 --seed 0 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu
+--tag m3_v2f05d_h4k_b16k_relu_s1 --seed 1 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu
+--tag m3_v2f05d_h4k_b16k_relu_s2 --seed 2 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu
+--tag m3_v2f05d_h4k_b16k_relu_s3 --seed 3 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu
+--tag m3_v2f05d_h4k_b16k_relu_s4 --seed 4 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu
+--tag m3_v2f05d_h4k_b16k_relu_s5 --seed 5 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu
+--tag m3_v2f05d_h4k_b16k_relu_s6 --seed 6 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu
+--tag m3_v2f05d_h4k_b16k_relu_s7 --seed 7 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu
+--tag m3_v2f05d_h4k_b16k_relu_s8 --seed 8 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu
+--tag m3_v2f05d_h4k_b16k_relu_s9 --seed 9 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu
