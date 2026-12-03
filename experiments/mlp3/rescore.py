@@ -12,6 +12,7 @@
     uv run python -X utf8 experiments/mlp3/rescore.py results/mlp3/m3_v2f05d_h4k_b16k_s0 results/hh_improve/m3_hdf_s0
     uv run python -X utf8 experiments/mlp3/rescore.py --hh32          # HH の式を float32 で回した基準
     uv run python -X utf8 experiments/mlp3/rescore.py --all           # results/mlp3/*/ と results/hh_improve/m3_*_s? を全部
+    uv run python -X utf8 experiments/mlp3/rescore.py --all --kahan   # 採点済みのものに，V・g の足し算だけ補正和にした float32 を足す
 
 保存するもの: results/mlp3/_rescore/<tag>.json
     {"tag", "src", "val": {"float32": score, "float64": score}, "test": {...}}（score は eval_sets.score の結果）
@@ -55,10 +56,36 @@ def run_hh(I, dtype):
     return Vs.numpy()
 
 
+@torch.no_grad()
+def run_kahan(model, I, v_lo=V_LO_TRAIN):
+    """
+    MLP3.run と同じ 1 ステップ（model.step と同じ順番）を，V・g の足し算だけ Kahan の補正和にして回す．
+    MLP の計算はモデルの精度（float32 など）のまま．丸めで失われた分を c に取っておき，次の足し算で戻す:
+        y = Δ - c,  t = x + y,  c = (t - x) - y,  x = t
+    I: (B, N) -> V (B, N-1) float64 numpy
+    """
+    dt = model.dtype
+    I = torch.as_tensor(I).to(dt)
+    B, N = I.shape
+    V, g = hh.rest_state(B, dt)
+    cV, cg = torch.zeros_like(V), torch.zeros_like(g)
+    Vs = torch.empty(B, N - 1, dtype=torch.float64)
+    for k in range(N - 1):
+        ab = model.b1(V[:, None]).clamp(min=0.0)
+        dg = model.b2(torch.cat([ab, g], 1))
+        dv = model.b3(torch.cat([g, V[:, None], I[:, k, None]], 1))[:, 0]
+        y = dv - cV; t = V + y; cV = (t - V) - y; V = t.clamp(v_lo, 60.0)
+        y = dg - cg; t = g + y; cg = (t - g) - y; g = t.clamp(0.0, 1.0)
+        Vs[:, k] = V.double()
+    return Vs.numpy()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('paths', nargs='*', help='実行フォルダか旧形式の重みの前の部分')
     ap.add_argument('--all', action='store_true')
+    ap.add_argument('--kahan', action='store_true',
+                    help='採点済みの <tag>.json に，float32 で V・g の足し算だけ補正和にした結果（float32_kahan）を足す')
     ap.add_argument('--hh32', action='store_true', help='HH の式を float32 で回した基準も出す')
     ap.add_argument('--force', action='store_true', help='結果があってもやり直す')
     ap.add_argument('--threads', type=int, default=4)
@@ -81,6 +108,18 @@ def main():
     for p in paths:
         prefix, tag = prefix_of(p)
         f = os.path.join(OUT, tag + '.json')
+        if a.kahan:
+            res = json.load(open(f, encoding='utf-8'))
+            if 'float32_kahan' in res['val'] and not a.force:
+                print('スキップ（補正和で採点済み）:', f, flush=True)
+                continue
+            t0 = time.time()
+            model = MLP3.load(prefix, torch.float32)
+            for s in SETS:
+                res[s]['float32_kahan'] = es.score(refs[s], run_kahan(model, refs[s].I), label=f'{tag} {s} float32_kahan')
+            json.dump(res, open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            print('{} (kahan): {:.0f} s'.format(tag, time.time() - t0), flush=True)
+            continue
         if os.path.exists(f) and not a.force:
             print('スキップ（採点済み）:', f, flush=True)
             continue
