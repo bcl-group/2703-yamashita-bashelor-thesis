@@ -1,0 +1,1320 @@
+{
+ "tag": "m3_v2f05d_h4k_b16k_thr_s5",
+ "src": "results/mlp3/m3_v2f05d_h4k_b16k_thr_s5",
+ "val": {
+  "float32": {
+   "set": "val",
+   "n": 32,
+   "n100": 25,
+   "mean": 0.8947261770699271,
+   "gamma": 0.8977465315964333,
+   "rows": [
+    {
+     "name": "v step 7 (50-250ms)",
+     "spikes": [
+      12,
+      12
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 2.47385958594934,
+     "diverged": false
+    },
+    {
+     "name": "v const 6",
+     "spikes": [
+      2,
+      2
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 1.0528920029630842,
+     "diverged": false
+    },
+    {
+     "name": "v const 6.5",
+     "spikes": [
+      17,
+      17
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 10.988002207615713,
+     "diverged": false
+    },
+    {
+     "name": "v const 8",
+     "spikes": [
+      19,
+      19
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.789029581547448,
+     "diverged": false
+    },
+    {
+     "name": "v const 15",
+     "spikes": [
+      24,
+      24
+     ],
+     "match": 1.0,
+     "gamma": 0.9999999999999999,
+     "rmse": 0.3411710920941364,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 0-15",
+     "spikes": [
+      0,
+      0
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.008534509385969415,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 0-25",
+     "spikes": [
+      10,
+      16
+     ],
+     "match": 0.625,
+     "gamma": 0.7692307692307693,
+     "rmse": 17.385573709621145,
+     "diverged": false
+    },
+    {
+     "name": "v sin 8Hz 6±6",
+     "spikes": [
+      4,
+      4
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.13295151882259038,
+     "diverged": false
+    },
+    {
+     "name": "v sin 20Hz 8±8",
+     "spikes": [
+      13,
+      13
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.4978393625234621,
+     "diverged": false
+    },
+    {
+     "name": "v pulse 15/1ms/15ms",
+     "spikes": [
+      20,
+      20
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.7879646854787837,
+     "diverged": false
+    },
+    {
+     "name": "v random step -5~20",
+     "spikes": [
+      24,
+      24
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 1.4113588375669586,
+     "diverged": false
+    },
+    {
+     "name": "v random step 0~20",
+     "spikes": [
+      31,
+      31
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.8542966206036583,
+     "diverged": false
+    },
+    {
+     "name": "v random pulse 5ms",
+     "spikes": [
+      15,
+      15
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.8301606413637018,
+     "diverged": false
+    },
+    {
+     "name": "v OU 6±3",
+     "spikes": [
+      28,
+      28
+     ],
+     "match": 1.0,
+     "gamma": 0.9999999999999999,
+     "rmse": 0.5795240680951558,
+     "diverged": false
+    },
+    {
+     "name": "v OU 8±4",
+     "spikes": [
+      32,
+      32
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.49223439720507234,
+     "diverged": false
+    },
+    {
+     "name": "v OU 7±5 (tau 5ms)",
+     "spikes": [
+      28,
+      28
+     ],
+     "match": 1.0,
+     "gamma": 0.9999999999999999,
+     "rmse": 1.856603773581517,
+     "diverged": false
+    },
+    {
+     "name": "v level+OU",
+     "spikes": [
+      74,
+      73
+     ],
+     "match": 0.7297297297297297,
+     "gamma": 0.6224666111871944,
+     "rmse": 20.76194371575824,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 0-12 (800ms)",
+     "spikes": [
+      0,
+      0
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.0026015176538489743,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 0-18 (500ms)",
+     "spikes": [
+      0,
+      6
+     ],
+     "match": 0.0,
+     "gamma": 0.0,
+     "rmse": 9.376112581003776,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 0-22 (1000ms)",
+     "spikes": [
+      15,
+      25
+     ],
+     "match": 0.0,
+     "gamma": -0.08333425926954746,
+     "rmse": 18.379111151953506,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 0-28 (300ms)",
+     "spikes": [
+      10,
+      10
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 15.273335458436405,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 25-0 (500ms)",
+     "spikes": [
+      29,
+      29
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 1.373767435584123,
+     "diverged": false
+    },
+    {
+     "name": "v ramp-hold 16 (400ms)",
+     "spikes": [
+      21,
+      25
+     ],
+     "match": 0.84,
+     "gamma": 0.9130434782608694,
+     "rmse": 18.686837680131255,
+     "diverged": false
+    },
+    {
+     "name": "v ramp-hold 24 (250ms)",
+     "spikes": [
+      38,
+      38
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 6.576070255336018,
+     "diverged": false
+    },
+    {
+     "name": "v sin 3Hz 8±8",
+     "spikes": [
+      13,
+      18
+     ],
+     "match": 0.7222222222222222,
+     "gamma": 0.8387096774193549,
+     "rmse": 7.557558296428872,
+     "diverged": false
+    },
+    {
+     "name": "v sin 6Hz 7±5",
+     "spikes": [
+      6,
+      6
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.15934586811538462,
+     "diverged": false
+    },
+    {
+     "name": "v sin 12Hz 6±6",
+     "spikes": [
+      13,
+      13
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 6.8543475757973376,
+     "diverged": false
+    },
+    {
+     "name": "v sin 15Hz 8±6",
+     "spikes": [
+      14,
+      14
+     ],
+     "match": 0.7142857142857143,
+     "gamma": 0.667772734257225,
+     "rmse": 15.237902680293443,
+     "diverged": false
+    },
+    {
+     "name": "v const 5.5",
+     "spikes": [
+      1,
+      1
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.11570448915749014,
+     "diverged": false
+    },
+    {
+     "name": "v const 7.5",
+     "spikes": [
+      19,
+      19
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 2.1446558561119624,
+     "diverged": false
+    },
+    {
+     "name": "v const 9",
+     "spikes": [
+      20,
+      20
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.5382164318919932,
+     "diverged": false
+    },
+    {
+     "name": "v step 6.5 (100-400ms)",
+     "spikes": [
+      17,
+      17
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 8.522308978421545,
+     "diverged": false
+    }
+   ]
+  },
+  "float64": {
+   "set": "val",
+   "n": 32,
+   "n100": 29,
+   "mean": 0.9513754826254827,
+   "gamma": 0.9445021328042886,
+   "rows": [
+    {
+     "name": "v step 7 (50-250ms)",
+     "spikes": [
+      12,
+      12
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 2.4773044705914904,
+     "diverged": false
+    },
+    {
+     "name": "v const 6",
+     "spikes": [
+      2,
+      2
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 1.0552712202604098,
+     "diverged": false
+    },
+    {
+     "name": "v const 6.5",
+     "spikes": [
+      17,
+      17
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 10.997029684167881,
+     "diverged": false
+    },
+    {
+     "name": "v const 8",
+     "spikes": [
+      19,
+      19
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.7967953210394112,
+     "diverged": false
+    },
+    {
+     "name": "v const 15",
+     "spikes": [
+      24,
+      24
+     ],
+     "match": 1.0,
+     "gamma": 0.9999999999999999,
+     "rmse": 0.34001673711112446,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 0-15",
+     "spikes": [
+      0,
+      0
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.0025441522470812964,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 0-25",
+     "spikes": [
+      10,
+      10
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 7.144292906787572,
+     "diverged": false
+    },
+    {
+     "name": "v sin 8Hz 6±6",
+     "spikes": [
+      4,
+      4
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.13289340488540835,
+     "diverged": false
+    },
+    {
+     "name": "v sin 20Hz 8±8",
+     "spikes": [
+      13,
+      13
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.4977054612804316,
+     "diverged": false
+    },
+    {
+     "name": "v pulse 15/1ms/15ms",
+     "spikes": [
+      20,
+      20
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.7880900467968133,
+     "diverged": false
+    },
+    {
+     "name": "v random step -5~20",
+     "spikes": [
+      24,
+      24
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 1.4090790624230098,
+     "diverged": false
+    },
+    {
+     "name": "v random step 0~20",
+     "spikes": [
+      31,
+      31
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.8559984242855865,
+     "diverged": false
+    },
+    {
+     "name": "v random pulse 5ms",
+     "spikes": [
+      15,
+      15
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.8305813125149144,
+     "diverged": false
+    },
+    {
+     "name": "v OU 6±3",
+     "spikes": [
+      28,
+      28
+     ],
+     "match": 1.0,
+     "gamma": 0.9999999999999999,
+     "rmse": 0.5793691096543628,
+     "diverged": false
+    },
+    {
+     "name": "v OU 8±4",
+     "spikes": [
+      32,
+      32
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.4920515115376588,
+     "diverged": false
+    },
+    {
+     "name": "v OU 7±5 (tau 5ms)",
+     "spikes": [
+      28,
+      28
+     ],
+     "match": 1.0,
+     "gamma": 0.9999999999999999,
+     "rmse": 1.8579998547204084,
+     "diverged": false
+    },
+    {
+     "name": "v level+OU",
+     "spikes": [
+      74,
+      73
+     ],
+     "match": 0.7297297297297297,
+     "gamma": 0.6224666111871944,
+     "rmse": 20.761320379029346,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 0-12 (800ms)",
+     "spikes": [
+      0,
+      0
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.002477760970106122,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 0-18 (500ms)",
+     "spikes": [
+      0,
+      0
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.0025905921801047103,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 0-22 (1000ms)",
+     "spikes": [
+      15,
+      16
+     ],
+     "match": 0.0,
+     "gamma": -0.06617109570718463,
+     "rmse": 16.470252964326317,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 0-28 (300ms)",
+     "spikes": [
+      10,
+      10
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 12.189748593778074,
+     "diverged": false
+    },
+    {
+     "name": "v ramp 25-0 (500ms)",
+     "spikes": [
+      29,
+      29
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 1.3730976365960343,
+     "diverged": false
+    },
+    {
+     "name": "v ramp-hold 16 (400ms)",
+     "spikes": [
+      21,
+      21
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 0.1875667840183599,
+     "diverged": false
+    },
+    {
+     "name": "v ramp-hold 24 (250ms)",
+     "spikes": [
+      38,
+      38
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 7.815855245131644,
+     "diverged": false
+    },
+    {
+     "name": "v sin 3Hz 8±8",
+     "spikes": [
+      13,
+      13
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 0.24280196252250044,
+     "diverged": false
+    },
+    {
+     "name": "v sin 6Hz 7±5",
+     "spikes": [
+      6,
+      6
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.1594209215004824,
+     "diverged": false
+    },
+    {
+     "name": "v sin 12Hz 6±6",
+     "spikes": [
+      13,
+      13
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 6.859487723117019,
+     "diverged": false
+    },
+    {
+     "name": "v sin 15Hz 8±6",
+     "spikes": [
+      14,
+      14
+     ],
+     "match": 0.7142857142857143,
+     "gamma": 0.667772734257225,
+     "rmse": 15.23271982110466,
+     "diverged": false
+    },
+    {
+     "name": "v const 5.5",
+     "spikes": [
+      1,
+      1
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.11569856405776131,
+     "diverged": false
+    },
+    {
+     "name": "v const 7.5",
+     "spikes": [
+      19,
+      19
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 2.1417234757021903,
+     "diverged": false
+    },
+    {
+     "name": "v const 9",
+     "spikes": [
+      20,
+      20
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.5408222201377049,
+     "diverged": false
+    },
+    {
+     "name": "v step 6.5 (100-400ms)",
+     "spikes": [
+      17,
+      17
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 8.525083715954015,
+     "diverged": false
+    }
+   ]
+  }
+ },
+ "test": {
+  "float32": {
+   "set": "test",
+   "n": 26,
+   "n100": 24,
+   "mean": 0.9505494505494506,
+   "gamma": 0.9520269437200276,
+   "rows": [
+    {
+     "name": "step 10 (50-150ms)",
+     "spikes": [
+      7,
+      7
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.22592551494074667,
+     "diverged": false
+    },
+    {
+     "name": "step 5 (50-250ms)",
+     "spikes": [
+      1,
+      1
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.11002780360713559,
+     "diverged": false
+    },
+    {
+     "name": "step 30 1ms",
+     "spikes": [
+      1,
+      1
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.2334753965349924,
+     "diverged": false
+    },
+    {
+     "name": "step -5 (50-150ms)",
+     "spikes": [
+      1,
+      1
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 1.5596332675643587,
+     "diverged": false
+    },
+    {
+     "name": "const 2.5",
+     "spikes": [
+      1,
+      1
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.16298588007697248,
+     "diverged": false
+    },
+    {
+     "name": "const 5",
+     "spikes": [
+      1,
+      1
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.11105314506123624,
+     "diverged": false
+    },
+    {
+     "name": "const 7",
+     "spikes": [
+      18,
+      18
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 4.601950491767847,
+     "diverged": false
+    },
+    {
+     "name": "const 10",
+     "spikes": [
+      21,
+      21
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.9253878930109274,
+     "diverged": false
+    },
+    {
+     "name": "const 20",
+     "spikes": [
+      26,
+      26
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 1.1864269142894808,
+     "diverged": false
+    },
+    {
+     "name": "ramp 0-20",
+     "spikes": [
+      1,
+      9
+     ],
+     "match": 0.0,
+     "gamma": -0.015517575809823488,
+     "rmse": 12.032219001844894,
+     "diverged": false
+    },
+    {
+     "name": "ramp 0-30",
+     "spikes": [
+      17,
+      21
+     ],
+     "match": 0.7142857142857143,
+     "gamma": 0.768218112530539,
+     "rmse": 22.820530764724765,
+     "diverged": false
+    },
+    {
+     "name": "sin 5Hz 5±5",
+     "spikes": [
+      6,
+      6
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 0.14786188993223168,
+     "diverged": false
+    },
+    {
+     "name": "sin 10Hz 7.5±7.5",
+     "spikes": [
+      16,
+      16
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 11.530004365077298,
+     "diverged": false
+    },
+    {
+     "name": "sin 50Hz 10±10",
+     "spikes": [
+      15,
+      15
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.40592792531997224,
+     "diverged": false
+    },
+    {
+     "name": "pulse 10/1ms/10ms",
+     "spikes": [
+      15,
+      15
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.4929231528470826,
+     "diverged": false
+    },
+    {
+     "name": "pulse 20/25ms/50ms",
+     "spikes": [
+      18,
+      18
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.49147840172437224,
+     "diverged": false
+    },
+    {
+     "name": "pulse 40/0.5ms/20ms",
+     "spikes": [
+      15,
+      15
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.8673326071675113,
+     "diverged": false
+    },
+    {
+     "name": "random step -5~20/20ms",
+     "spikes": [
+      24,
+      24
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.49173260060903556,
+     "diverged": false
+    },
+    {
+     "name": "random step 0~20/10ms",
+     "spikes": [
+      31,
+      31
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.48564069955125744,
+     "diverged": false
+    },
+    {
+     "name": "random pulse 5ms",
+     "spikes": [
+      15,
+      15
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 1.6977980141727267,
+     "diverged": false
+    },
+    {
+     "name": "random pulse 1ms 0~40",
+     "spikes": [
+      6,
+      6
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 0.28338350764980696,
+     "diverged": false
+    },
+    {
+     "name": "OU 5±3",
+     "spikes": [
+      25,
+      25
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 1.2229795086191986,
+     "diverged": false
+    },
+    {
+     "name": "OU 10±3",
+     "spikes": [
+      34,
+      34
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 1.2791306290837723,
+     "diverged": false
+    },
+    {
+     "name": "OU 7±5 (tau 5ms)",
+     "spikes": [
+      27,
+      27
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.5635287496121373,
+     "diverged": false
+    },
+    {
+     "name": "level+OU",
+     "spikes": [
+      72,
+      72
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 1.1595920299125981,
+     "diverged": false
+    },
+    {
+     "name": "munechika train",
+     "spikes": [
+      85,
+      85
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 1.6188170853241048,
+     "diverged": false
+    }
+   ]
+  },
+  "float64": {
+   "set": "test",
+   "n": 26,
+   "n100": 24,
+   "mean": 0.9230769230769231,
+   "gamma": 0.916481292788143,
+   "rows": [
+    {
+     "name": "step 10 (50-150ms)",
+     "spikes": [
+      7,
+      7
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.22596044438976337,
+     "diverged": false
+    },
+    {
+     "name": "step 5 (50-250ms)",
+     "spikes": [
+      1,
+      1
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.11009198305041328,
+     "diverged": false
+    },
+    {
+     "name": "step 30 1ms",
+     "spikes": [
+      1,
+      1
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.23350950281003025,
+     "diverged": false
+    },
+    {
+     "name": "step -5 (50-150ms)",
+     "spikes": [
+      1,
+      1
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 1.5603226778121122,
+     "diverged": false
+    },
+    {
+     "name": "const 2.5",
+     "spikes": [
+      1,
+      1
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.16282814260658834,
+     "diverged": false
+    },
+    {
+     "name": "const 5",
+     "spikes": [
+      1,
+      1
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.11106282715440334,
+     "diverged": false
+    },
+    {
+     "name": "const 7",
+     "spikes": [
+      18,
+      18
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 4.600674703967877,
+     "diverged": false
+    },
+    {
+     "name": "const 10",
+     "spikes": [
+      21,
+      21
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.9249492501458711,
+     "diverged": false
+    },
+    {
+     "name": "const 20",
+     "spikes": [
+      26,
+      26
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 1.186843832020783,
+     "diverged": false
+    },
+    {
+     "name": "ramp 0-20",
+     "spikes": [
+      1,
+      1
+     ],
+     "match": 0.0,
+     "gamma": -0.008064678723361357,
+     "rmse": 4.7826131072031295,
+     "diverged": false
+    },
+    {
+     "name": "ramp 0-30",
+     "spikes": [
+      17,
+      18
+     ],
+     "match": 0.0,
+     "gamma": -0.1634217087849182,
+     "rmse": 23.447225020897847,
+     "diverged": false
+    },
+    {
+     "name": "sin 5Hz 5±5",
+     "spikes": [
+      6,
+      6
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 0.14794526661714014,
+     "diverged": false
+    },
+    {
+     "name": "sin 10Hz 7.5±7.5",
+     "spikes": [
+      16,
+      16
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 11.529919021079838,
+     "diverged": false
+    },
+    {
+     "name": "sin 50Hz 10±10",
+     "spikes": [
+      15,
+      15
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.405930610544986,
+     "diverged": false
+    },
+    {
+     "name": "pulse 10/1ms/10ms",
+     "spikes": [
+      15,
+      15
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.49296466231792313,
+     "diverged": false
+    },
+    {
+     "name": "pulse 20/25ms/50ms",
+     "spikes": [
+      18,
+      18
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.49160605650172956,
+     "diverged": false
+    },
+    {
+     "name": "pulse 40/0.5ms/20ms",
+     "spikes": [
+      15,
+      15
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.8673295583049002,
+     "diverged": false
+    },
+    {
+     "name": "random step -5~20/20ms",
+     "spikes": [
+      24,
+      24
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.491480640028496,
+     "diverged": false
+    },
+    {
+     "name": "random step 0~20/10ms",
+     "spikes": [
+      31,
+      31
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.48563463004238006,
+     "diverged": false
+    },
+    {
+     "name": "random pulse 5ms",
+     "spikes": [
+      15,
+      15
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 1.6977607644853219,
+     "diverged": false
+    },
+    {
+     "name": "random pulse 1ms 0~40",
+     "spikes": [
+      6,
+      6
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 0.2833423981615671,
+     "diverged": false
+    },
+    {
+     "name": "OU 5±3",
+     "spikes": [
+      25,
+      25
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 1.222431746133337,
+     "diverged": false
+    },
+    {
+     "name": "OU 10±3",
+     "spikes": [
+      34,
+      34
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 1.278134886501829,
+     "diverged": false
+    },
+    {
+     "name": "OU 7±5 (tau 5ms)",
+     "spikes": [
+      27,
+      27
+     ],
+     "match": 1.0,
+     "gamma": 1.0,
+     "rmse": 0.56347281574551,
+     "diverged": false
+    },
+    {
+     "name": "level+OU",
+     "spikes": [
+      72,
+      72
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 1.1595330876469372,
+     "diverged": false
+    },
+    {
+     "name": "munechika train",
+     "spikes": [
+      85,
+      85
+     ],
+     "match": 1.0,
+     "gamma": 1.0000000000000002,
+     "rmse": 1.6188615105739035,
+     "diverged": false
+    }
+   ]
+  }
+ }
+}

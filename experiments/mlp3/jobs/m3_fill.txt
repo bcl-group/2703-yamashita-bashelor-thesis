@@ -1,0 +1,62 @@
+# 工夫どうしを公平に比べるのに足りない学習を補う（2026-12-03）．1 行 = train.py の引数 1 本分．経緯は jobs/history.md．
+#   1. 古い世代（results/hh_improve/m3_*，3 seed，古い検証 17 本）を，今のコードで seed 0〜9 にそろえる．引数は古い JSON の args と同じ．
+#      s0〜s2 は古い重みと同じになるはず（再現の確認にもなる）．
+#        m3_base   : 苦手な電流なし・DAgger なし・積の特徴なし
+#        m3_hd     : 苦手な電流 v1 256 本 + DAgger 3 回（積の特徴なし）
+#        m3_hdf    : m3_hd + ブロック 3 に積の特徴（train.py の既定値そのもの）
+#        m3_v2f05d : 苦手な電流 v2 1,024 本（5 ステップごと）+ バッチの半分を苦手な電流から（積の特徴なし）
+#   2. m3_v2f05d → 基準 m3_v2f05d_h4k_b16k ではバッチ（1,024 → 16,384）と苦手な電流（1,024 → 4,096 本）を同時に変えたので，
+#      バッチだけ変えた m3_v2f05d_b16k を挟んで分ける．
+#   3. m3_hdf_h1k_b16k_s3 は DAgger 1 回目で GPU のメモリ不足で落ち，it 50,000 の重みで採点されていた（落ちた版は commit 81645aa に残る）．--force でやり直す．
+# 長いものを先に並べる．在庫が小さいので 1 枚 3 本まで並列にしてよい（_h4k_b16k 系の 4 本並列は OOM した）
+--tag m3_v2f05d_b16k_s0 --seed 0 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat --pre-batch 16384
+--tag m3_v2f05d_b16k_s1 --seed 1 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat --pre-batch 16384
+--tag m3_v2f05d_b16k_s2 --seed 2 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat --pre-batch 16384
+--tag m3_v2f05d_b16k_s3 --seed 3 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat --pre-batch 16384
+--tag m3_v2f05d_b16k_s4 --seed 4 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat --pre-batch 16384
+--tag m3_v2f05d_b16k_s5 --seed 5 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat --pre-batch 16384
+--tag m3_v2f05d_b16k_s6 --seed 6 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat --pre-batch 16384
+--tag m3_v2f05d_b16k_s7 --seed 7 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat --pre-batch 16384
+--tag m3_v2f05d_b16k_s8 --seed 8 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat --pre-batch 16384
+--tag m3_v2f05d_b16k_s9 --seed 9 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat --pre-batch 16384
+--tag m3_hdf_h1k_b16k_s3 --seed 3 --hard 1024 --hard-frac 0.5 --pre-batch 16384 --force
+--tag m3_v2f05d_s0 --seed 0 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat
+--tag m3_v2f05d_s1 --seed 1 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat
+--tag m3_v2f05d_s2 --seed 2 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat
+--tag m3_v2f05d_s3 --seed 3 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat
+--tag m3_v2f05d_s4 --seed 4 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat
+--tag m3_v2f05d_s5 --seed 5 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat
+--tag m3_v2f05d_s6 --seed 6 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat
+--tag m3_v2f05d_s7 --seed 7 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat
+--tag m3_v2f05d_s8 --seed 8 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat
+--tag m3_v2f05d_s9 --seed 9 --hard-set v2 --hard 1024 --hard-frac 0.5 --hard-stride 5 --no-sfeat
+--tag m3_hdf_s0 --seed 0
+--tag m3_hdf_s1 --seed 1
+--tag m3_hdf_s2 --seed 2
+--tag m3_hdf_s3 --seed 3
+--tag m3_hdf_s4 --seed 4
+--tag m3_hdf_s5 --seed 5
+--tag m3_hdf_s6 --seed 6
+--tag m3_hdf_s7 --seed 7
+--tag m3_hdf_s8 --seed 8
+--tag m3_hdf_s9 --seed 9
+--tag m3_hd_s0 --seed 0 --no-sfeat
+--tag m3_hd_s1 --seed 1 --no-sfeat
+--tag m3_hd_s2 --seed 2 --no-sfeat
+--tag m3_hd_s3 --seed 3 --no-sfeat
+--tag m3_hd_s4 --seed 4 --no-sfeat
+--tag m3_hd_s5 --seed 5 --no-sfeat
+--tag m3_hd_s6 --seed 6 --no-sfeat
+--tag m3_hd_s7 --seed 7 --no-sfeat
+--tag m3_hd_s8 --seed 8 --no-sfeat
+--tag m3_hd_s9 --seed 9 --no-sfeat
+--tag m3_base_s0 --seed 0 --no-sfeat --hard 0 --dagger 0
+--tag m3_base_s1 --seed 1 --no-sfeat --hard 0 --dagger 0
+--tag m3_base_s2 --seed 2 --no-sfeat --hard 0 --dagger 0
+--tag m3_base_s3 --seed 3 --no-sfeat --hard 0 --dagger 0
+--tag m3_base_s4 --seed 4 --no-sfeat --hard 0 --dagger 0
+--tag m3_base_s5 --seed 5 --no-sfeat --hard 0 --dagger 0
+--tag m3_base_s6 --seed 6 --no-sfeat --hard 0 --dagger 0
+--tag m3_base_s7 --seed 7 --no-sfeat --hard 0 --dagger 0
+--tag m3_base_s8 --seed 8 --no-sfeat --hard 0 --dagger 0
+--tag m3_base_s9 --seed 9 --no-sfeat --hard 0 --dagger 0
