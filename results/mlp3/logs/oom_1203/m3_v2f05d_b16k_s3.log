@@ -1,0 +1,326 @@
+苦手な電流の状態: 1024 本 × 3000 ms → 61440000 個（通常 20480000 個）  (1784 s)
+it    500 loss ブロック1 7.28e-03 ブロック2 5.78e-02 ブロック3 1.77e-01  (1790 s)
+it   1000 loss ブロック1 9.88e-04 ブロック2 1.82e-03 ブロック3 7.00e-02  (1794 s)
+it   1500 loss ブロック1 9.86e-05 ブロック2 3.22e-04 ブロック3 4.81e-02  (1798 s)
+it   2000 loss ブロック1 5.47e-05 ブロック2 1.44e-04 ブロック3 4.46e-02  (1801 s)
+it   2500 loss ブロック1 3.01e-05 ブロック2 1.32e-04 ブロック3 3.85e-02  (1805 s)
+it   3000 loss ブロック1 1.32e-05 ブロック2 1.06e-04 ブロック3 3.77e-02  (1809 s)
+it   3500 loss ブロック1 4.96e-06 ブロック2 3.37e-05 ブロック3 3.53e-02  (1812 s)
+it   4000 loss ブロック1 1.92e-06 ブロック2 1.15e-04 ブロック3 3.35e-02  (1816 s)
+it   4500 loss ブロック1 1.61e-06 ブロック2 2.66e-05 ブロック3 3.41e-02  (1820 s)
+it   5000 loss ブロック1 1.18e-06 ブロック2 1.53e-05 ブロック3 2.78e-02  (1824 s)
+it   5500 loss ブロック1 2.63e-06 ブロック2 1.68e-05 ブロック3 2.68e-02  (1828 s)
+it   6000 loss ブロック1 7.09e-06 ブロック2 1.51e-05 ブロック3 3.07e-02  (1832 s)
+it   6500 loss ブロック1 1.73e-05 ブロック2 1.96e-05 ブロック3 2.76e-02  (1836 s)
+it   7000 loss ブロック1 1.15e-05 ブロック2 9.48e-06 ブロック3 2.30e-02  (1840 s)
+it   7500 loss ブロック1 1.05e-05 ブロック2 1.23e-05 ブロック3 2.36e-02  (1844 s)
+it   8000 loss ブロック1 7.29e-06 ブロック2 1.40e-05 ブロック3 2.09e-02  (1848 s)
+it   8500 loss ブロック1 2.43e-06 ブロック2 9.88e-06 ブロック3 1.96e-02  (1853 s)
+it   9000 loss ブロック1 2.46e-06 ブロック2 6.88e-06 ブロック3 1.75e-02  (1857 s)
+it   9500 loss ブロック1 4.33e-07 ブロック2 2.26e-05 ブロック3 1.83e-02  (1861 s)
+it  10000 loss ブロック1 1.44e-06 ブロック2 3.14e-05 ブロック3 1.59e-02  (1865 s)
+it  10500 loss ブロック1 2.16e-06 ブロック2 6.55e-06 ブロック3 1.52e-02  (1870 s)
+it  11000 loss ブロック1 3.52e-05 ブロック2 1.01e-04 ブロック3 1.36e-02  (1874 s)
+it  11500 loss ブロック1 7.87e-07 ブロック2 5.73e-06 ブロック3 1.33e-02  (1878 s)
+it  12000 loss ブロック1 5.03e-05 ブロック2 5.35e-05 ブロック3 1.30e-02  (1882 s)
+it  12500 loss ブロック1 2.10e-07 ブロック2 1.15e-05 ブロック3 1.22e-02  (1886 s)
+it  13000 loss ブロック1 2.44e-06 ブロック2 5.14e-06 ブロック3 1.38e-02  (1890 s)
+it  13500 loss ブロック1 1.09e-06 ブロック2 4.36e-04 ブロック3 8.19e-03  (1894 s)
+it  14000 loss ブロック1 7.30e-06 ブロック2 5.65e-06 ブロック3 1.06e-02  (1898 s)
+it  14500 loss ブロック1 1.91e-06 ブロック2 1.17e-05 ブロック3 8.69e-03  (1903 s)
+it  15000 loss ブロック1 3.76e-07 ブロック2 4.32e-06 ブロック3 8.60e-03  (1907 s)
+it  15500 loss ブロック1 4.15e-06 ブロック2 1.80e-05 ブロック3 7.41e-03  (1911 s)
+it  16000 loss ブロック1 1.31e-05 ブロック2 5.70e-06 ブロック3 8.41e-03  (1915 s)
+it  16500 loss ブロック1 3.97e-05 ブロック2 6.81e-06 ブロック3 5.64e-03  (1919 s)
+it  17000 loss ブロック1 1.69e-06 ブロック2 4.25e-06 ブロック3 5.65e-03  (1923 s)
+it  17500 loss ブロック1 3.05e-06 ブロック2 3.73e-05 ブロック3 6.56e-03  (1927 s)
+it  18000 loss ブロック1 1.97e-06 ブロック2 3.72e-05 ブロック3 6.55e-03  (1932 s)
+it  18500 loss ブロック1 9.78e-07 ブロック2 5.05e-05 ブロック3 6.32e-03  (1936 s)
+it  19000 loss ブロック1 3.63e-06 ブロック2 3.04e-06 ブロック3 4.59e-03  (1940 s)
+it  19500 loss ブロック1 3.89e-07 ブロック2 1.42e-05 ブロック3 5.88e-03  (1944 s)
+it  20000 loss ブロック1 8.92e-07 ブロック2 2.55e-06 ブロック3 3.99e-03  (1948 s)
+it  20500 loss ブロック1 1.70e-05 ブロック2 3.01e-06 ブロック3 8.59e-03  (1952 s)
+it  21000 loss ブロック1 3.37e-07 ブロック2 3.37e-06 ブロック3 3.73e-03  (1956 s)
+it  21500 loss ブロック1 5.00e-07 ブロック2 4.72e-06 ブロック3 1.06e-02  (1960 s)
+it  22000 loss ブロック1 3.00e-06 ブロック2 3.29e-05 ブロック3 3.88e-03  (1965 s)
+it  22500 loss ブロック1 1.79e-06 ブロック2 9.34e-05 ブロック3 3.88e-03  (1969 s)
+it  23000 loss ブロック1 3.39e-07 ブロック2 2.64e-05 ブロック3 3.61e-03  (1973 s)
+it  23500 loss ブロック1 2.18e-06 ブロック2 1.39e-05 ブロック3 5.02e-03  (1977 s)
+it  24000 loss ブロック1 1.13e-05 ブロック2 4.88e-06 ブロック3 3.31e-03  (1981 s)
+it  24500 loss ブロック1 5.69e-06 ブロック2 2.18e-06 ブロック3 6.88e-03  (1985 s)
+it  25000 loss ブロック1 3.71e-07 ブロック2 4.80e-05 ブロック3 2.03e-03  (1989 s)
+it  25500 loss ブロック1 1.75e-06 ブロック2 2.27e-06 ブロック3 2.52e-03  (1993 s)
+it  26000 loss ブロック1 2.46e-07 ブロック2 5.88e-05 ブロック3 2.06e-03  (1997 s)
+it  26500 loss ブロック1 1.38e-07 ブロック2 3.33e-06 ブロック3 2.33e-03  (2001 s)
+it  27000 loss ブロック1 1.50e-07 ブロック2 3.28e-06 ブロック3 1.91e-03  (2005 s)
+it  27500 loss ブロック1 2.27e-06 ブロック2 3.25e-06 ブロック3 3.37e-03  (2010 s)
+it  28000 loss ブロック1 1.02e-07 ブロック2 2.08e-06 ブロック3 2.17e-03  (2014 s)
+it  28500 loss ブロック1 2.41e-07 ブロック2 8.18e-06 ブロック3 3.26e-03  (2018 s)
+it  29000 loss ブロック1 5.02e-06 ブロック2 1.23e-05 ブロック3 2.18e-03  (2022 s)
+it  29500 loss ブロック1 3.49e-07 ブロック2 4.32e-06 ブロック3 3.14e-03  (2026 s)
+it  30000 loss ブロック1 1.92e-07 ブロック2 2.22e-06 ブロック3 3.61e-03  (2030 s)
+it  30500 loss ブロック1 2.41e-06 ブロック2 1.04e-05 ブロック3 2.03e-03  (2034 s)
+it  31000 loss ブロック1 2.53e-06 ブロック2 2.64e-05 ブロック3 2.38e-03  (2038 s)
+it  31500 loss ブロック1 5.16e-06 ブロック2 2.89e-06 ブロック3 1.43e-03  (2043 s)
+it  32000 loss ブロック1 6.89e-08 ブロック2 1.56e-06 ブロック3 3.63e-03  (2047 s)
+it  32500 loss ブロック1 6.16e-07 ブロック2 4.30e-06 ブロック3 4.05e-03  (2051 s)
+it  33000 loss ブロック1 2.04e-06 ブロック2 1.24e-06 ブロック3 4.59e-03  (2055 s)
+it  33500 loss ブロック1 6.38e-08 ブロック2 1.45e-06 ブロック3 1.75e-03  (2059 s)
+it  34000 loss ブロック1 1.95e-07 ブロック2 9.04e-06 ブロック3 1.26e-03  (2063 s)
+it  34500 loss ブロック1 1.07e-06 ブロック2 1.06e-05 ブロック3 1.65e-03  (2067 s)
+it  35000 loss ブロック1 3.65e-06 ブロック2 6.99e-06 ブロック3 3.42e-03  (2071 s)
+it  35500 loss ブロック1 4.44e-06 ブロック2 1.32e-05 ブロック3 2.27e-03  (2075 s)
+it  36000 loss ブロック1 2.01e-06 ブロック2 5.49e-06 ブロック3 2.60e-03  (2080 s)
+it  36500 loss ブロック1 2.77e-07 ブロック2 1.43e-05 ブロック3 6.89e-03  (2084 s)
+it  37000 loss ブロック1 3.45e-07 ブロック2 3.66e-06 ブロック3 2.14e-03  (2088 s)
+it  37500 loss ブロック1 5.60e-06 ブロック2 3.96e-06 ブロック3 1.84e-03  (2092 s)
+it  38000 loss ブロック1 6.49e-08 ブロック2 3.26e-06 ブロック3 1.04e-03  (2096 s)
+it  38500 loss ブロック1 3.75e-08 ブロック2 1.44e-06 ブロック3 1.70e-03  (2100 s)
+it  39000 loss ブロック1 1.31e-07 ブロック2 5.39e-06 ブロック3 3.87e-03  (2104 s)
+it  39500 loss ブロック1 4.19e-06 ブロック2 1.47e-06 ブロック3 2.76e-03  (2109 s)
+it  40000 loss ブロック1 3.08e-06 ブロック2 8.06e-06 ブロック3 1.27e-03  (2113 s)
+it  40500 loss ブロック1 6.57e-07 ブロック2 1.85e-06 ブロック3 1.11e-02  (2117 s)
+it  41000 loss ブロック1 6.52e-06 ブロック2 1.39e-05 ブロック3 1.59e-03  (2121 s)
+it  41500 loss ブロック1 8.22e-07 ブロック2 7.58e-07 ブロック3 2.76e-03  (2125 s)
+it  42000 loss ブロック1 1.22e-06 ブロック2 1.17e-05 ブロック3 8.90e-04  (2129 s)
+it  42500 loss ブロック1 1.75e-08 ブロック2 7.89e-07 ブロック3 7.56e-04  (2134 s)
+it  43000 loss ブロック1 3.24e-06 ブロック2 7.17e-07 ブロック3 6.39e-04  (2138 s)
+it  43500 loss ブロック1 3.68e-06 ブロック2 1.16e-05 ブロック3 8.24e-04  (2142 s)
+it  44000 loss ブロック1 7.81e-06 ブロック2 7.45e-06 ブロック3 5.36e-04  (2146 s)
+it  44500 loss ブロック1 4.30e-07 ブロック2 7.43e-07 ブロック3 3.46e-03  (2150 s)
+it  45000 loss ブロック1 3.64e-07 ブロック2 6.83e-07 ブロック3 1.04e-03  (2154 s)
+it  45500 loss ブロック1 5.18e-07 ブロック2 9.50e-07 ブロック3 6.87e-04  (2158 s)
+it  46000 loss ブロック1 4.57e-07 ブロック2 2.07e-05 ブロック3 1.94e-03  (2162 s)
+it  46500 loss ブロック1 3.46e-08 ブロック2 7.25e-07 ブロック3 1.00e-03  (2166 s)
+it  47000 loss ブロック1 3.20e-06 ブロック2 9.91e-07 ブロック3 1.44e-03  (2170 s)
+it  47500 loss ブロック1 1.32e-06 ブロック2 5.04e-06 ブロック3 8.24e-04  (2175 s)
+it  48000 loss ブロック1 4.76e-06 ブロック2 7.57e-07 ブロック3 8.06e-04  (2179 s)
+it  48500 loss ブロック1 1.38e-08 ブロック2 6.55e-07 ブロック3 1.39e-03  (2183 s)
+it  49000 loss ブロック1 2.48e-08 ブロック2 9.42e-07 ブロック3 2.84e-03  (2187 s)
+it  49500 loss ブロック1 5.47e-07 ブロック2 5.31e-06 ブロック3 1.66e-03  (2191 s)
+it  50000 loss ブロック1 2.06e-07 ブロック2 7.50e-07 ブロック3 6.65e-04  (2195 s)
+[W1203 22:56:02.241764711 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 3380609024 bytes (free: 3221487616, total: 34072559616).
+DAgger 1: 閉ループの状態 2560000 個を追加 → 計 84480000 個  (2306 s)
+[m3_v2f05d_b16k_s3 it 50000 val] 100%: 25/32  平均 0.894  Γ 0.900  不一致: v ramp 0-25 67%, v level+OU 99%, v ramp 0-18 (500ms) 0%, v ramp 0-22 (1000ms) 71%, v ramp 0-28 (300ms) 0%, v sin 3Hz 8±8 72%, v sin 15Hz 8±6 53%
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 23398 (\N{CJK UNIFIED IDEOGRAPH-5B66}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 32722 (\N{CJK UNIFIED IDEOGRAPH-7FD2}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 12398 (\N{HIRAGANA LETTER NO}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 25613 (\N{CJK UNIFIED IDEOGRAPH-640D}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 22833 (\N{CJK UNIFIED IDEOGRAPH-5931}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 12502 (\N{KATAKANA LETTER BU}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 12525 (\N{KATAKANA LETTER RO}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 12483 (\N{KATAKANA LETTER SMALL TU}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 12463 (\N{KATAKANA LETTER KU}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 65288 (\N{FULLWIDTH LEFT PARENTHESIS}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 65289 (\N{FULLWIDTH RIGHT PARENTHESIS}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 21512 (\N{CJK UNIFIED IDEOGRAPH-5408}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 35336 (\N{CJK UNIFIED IDEOGRAPH-8A08}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 22238 (\N{CJK UNIFIED IDEOGRAPH-56DE}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 25968 (\N{CJK UNIFIED IDEOGRAPH-6570}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 26908 (\N{CJK UNIFIED IDEOGRAPH-691C}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 35388 (\N{CJK UNIFIED IDEOGRAPH-8A3C}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 24179 (\N{CJK UNIFIED IDEOGRAPH-5E73}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 22343 (\N{CJK UNIFIED IDEOGRAPH-5747}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 19968 (\N{CJK UNIFIED IDEOGRAPH-4E00}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 33268 (\N{CJK UNIFIED IDEOGRAPH-81F4}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/outputs.py:89: UserWarning: Glyph 29575 (\N{CJK UNIFIED IDEOGRAPH-7387}) missing from font(s) DejaVu Sans.
+  fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+findfont: Font family 'Yu Gothic' not found.
+findfont: Font family 'Meiryo' not found.
+findfont: Font family 'MS Gothic' not found.
+it  50500 loss ブロック1 1.84e-08 ブロック2 6.69e-07 ブロック3 2.78e-03  (2419 s)
+it  51000 loss ブロック1 2.20e-07 ブロック2 1.81e-06 ブロック3 1.08e-03  (2422 s)
+it  51500 loss ブロック1 2.09e-06 ブロック2 1.52e-06 ブロック3 5.78e-04  (2426 s)
+it  52000 loss ブロック1 2.46e-08 ブロック2 8.60e-07 ブロック3 2.22e-03  (2429 s)
+it  52500 loss ブロック1 5.35e-06 ブロック2 2.69e-06 ブロック3 8.62e-04  (2433 s)
+it  53000 loss ブロック1 1.42e-06 ブロック2 1.00e-05 ブロック3 9.14e-04  (2437 s)
+it  53500 loss ブロック1 9.79e-07 ブロック2 4.30e-05 ブロック3 2.21e-03  (2442 s)
+it  54000 loss ブロック1 1.59e-08 ブロック2 8.82e-07 ブロック3 9.08e-04  (2446 s)
+it  54500 loss ブロック1 1.04e-06 ブロック2 4.60e-06 ブロック3 6.28e-04  (2450 s)
+it  55000 loss ブロック1 8.82e-07 ブロック2 2.34e-06 ブロック3 6.70e-04  (2454 s)
+it  55500 loss ブロック1 3.40e-07 ブロック2 5.87e-06 ブロック3 5.06e-04  (2458 s)
+it  56000 loss ブロック1 3.66e-08 ブロック2 2.91e-06 ブロック3 6.33e-04  (2462 s)
+it  56500 loss ブロック1 1.07e-06 ブロック2 6.72e-06 ブロック3 8.48e-04  (2466 s)
+it  57000 loss ブロック1 5.13e-08 ブロック2 3.17e-06 ブロック3 1.94e-03  (2470 s)
+it  57500 loss ブロック1 4.87e-08 ブロック2 1.91e-06 ブロック3 1.91e-03  (2474 s)
+it  58000 loss ブロック1 1.33e-06 ブロック2 7.60e-07 ブロック3 8.70e-04  (2479 s)
+it  58500 loss ブロック1 3.06e-07 ブロック2 5.56e-07 ブロック3 4.91e-04  (2483 s)
+it  59000 loss ブロック1 6.74e-08 ブロック2 1.65e-06 ブロック3 8.20e-04  (2487 s)
+it  59500 loss ブロック1 2.72e-08 ブロック2 3.43e-06 ブロック3 3.69e-04  (2491 s)
+it  60000 loss ブロック1 5.19e-08 ブロック2 2.11e-06 ブロック3 6.56e-04  (2495 s)
+it  60500 loss ブロック1 5.01e-07 ブロック2 2.46e-05 ブロック3 1.04e-03  (2499 s)
+it  61000 loss ブロック1 3.38e-08 ブロック2 1.46e-06 ブロック3 5.17e-04  (2503 s)
+it  61500 loss ブロック1 1.94e-08 ブロック2 1.16e-06 ブロック3 5.27e-04  (2508 s)
+it  62000 loss ブロック1 6.39e-07 ブロック2 5.70e-06 ブロック3 4.46e-04  (2512 s)
+it  62500 loss ブロック1 5.20e-07 ブロック2 1.84e-06 ブロック3 6.32e-04  (2516 s)
+it  63000 loss ブロック1 4.75e-08 ブロック2 9.31e-07 ブロック3 1.08e-03  (2520 s)
+it  63500 loss ブロック1 1.48e-07 ブロック2 5.56e-07 ブロック3 1.16e-03  (2524 s)
+it  64000 loss ブロック1 1.16e-07 ブロック2 8.58e-07 ブロック3 6.59e-04  (2528 s)
+it  64500 loss ブロック1 8.50e-08 ブロック2 1.12e-06 ブロック3 3.19e-04  (2532 s)
+it  65000 loss ブロック1 5.26e-07 ブロック2 3.36e-06 ブロック3 3.37e-04  (2536 s)
+it  65500 loss ブロック1 1.20e-08 ブロック2 5.55e-07 ブロック3 3.14e-04  (2541 s)
+it  66000 loss ブロック1 1.49e-06 ブロック2 3.84e-07 ブロック3 4.64e-04  (2545 s)
+it  66500 loss ブロック1 1.41e-06 ブロック2 2.49e-06 ブロック3 3.40e-04  (2549 s)
+it  67000 loss ブロック1 1.16e-08 ブロック2 5.25e-07 ブロック3 4.31e-04  (2553 s)
+it  67500 loss ブロック1 6.20e-07 ブロック2 9.99e-07 ブロック3 3.01e-04  (2557 s)
+it  68000 loss ブロック1 1.13e-06 ブロック2 4.67e-07 ブロック3 2.11e-03  (2561 s)
+it  68500 loss ブロック1 2.79e-08 ブロック2 1.01e-06 ブロック3 3.00e-04  (2565 s)
+it  69000 loss ブロック1 1.67e-08 ブロック2 4.70e-07 ブロック3 3.66e-04  (2569 s)
+it  69500 loss ブロック1 1.16e-07 ブロック2 1.06e-05 ブロック3 1.45e-03  (2573 s)
+it  70000 loss ブロック1 7.63e-08 ブロック2 3.22e-07 ブロック3 4.03e-04  (2578 s)
+[W1203 23:02:26.046240464 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 3483369472 bytes (free: 455344128, total: 34072559616).
+[W1203 23:02:26.054235327 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 3483369472 bytes (free: 721682432, total: 34072559616).
+Traceback (most recent call last):
+  File "/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/train.py", line 353, in <module>
+    main()
+  File "/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/train.py", line 338, in main
+    best, t0 = train(a, run_dir)
+  File "/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/train.py", line 230, in train
+    X = torch.cat([X, Xd.to(xdt)])
+  File "/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/.venv/lib/python3.10/site-packages/torch/utils/_device.py", line 122, in __torch_function__
+    return func(*args, **kwargs)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 3.24 GiB. GPU 0 has a total capacity of 31.73 GiB of which 688.25 MiB is free. Including non-PyTorch memory, this process has 6.73 GiB memory in use. Process 618060 has 13.87 GiB memory in use. Process 618118 has 10.45 GiB memory in use. Of the allocated memory 3.26 GiB is allocated by PyTorch, and 3.10 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

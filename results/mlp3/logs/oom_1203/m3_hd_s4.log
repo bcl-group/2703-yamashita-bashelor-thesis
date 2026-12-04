@@ -1,0 +1,20 @@
+[W1203 23:08:06.000128967 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 2097152 bytes (free: 262144, total: 34072559616).
+[W1203 23:08:06.000245123 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 2097152 bytes (free: 262144, total: 34072559616).
+Traceback (most recent call last):
+  File "/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/train.py", line 353, in <module>
+    main()
+  File "/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/train.py", line 338, in main
+    best, t0 = train(a, run_dir)
+  File "/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/train.py", line 200, in train
+    X, hard_rng = collect_states(a, rng, xdt)
+  File "/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/train.py", line 97, in collect_states
+    V, G = hh.simulate(I)
+  File "/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/.venv/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/hh.py", line 64, in simulate
+    V, g = V + d_V(g, V, I[:, k]), g + d_gates(rates(V), g)
+  File "/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/experiments/mlp3/hh.py", line 35, in rates
+    return torch.stack([am, bm, ah, bh, an, bn], -1)
+  File "/mnt/export2/st4/c058dew/2703-yamashita-bashelor-thesis/.venv/lib/python3.10/site-packages/torch/utils/_device.py", line 122, in __torch_function__
+    return func(*args, **kwargs)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 MiB. GPU 0 has a total capacity of 31.73 GiB of which 256.00 KiB is free. Process 618060 has 17.11 GiB memory in use. Process 618118 has 13.70 GiB memory in use. Including non-PyTorch memory, this process has 940.00 MiB memory in use. Of the allocated memory 572.14 MiB is allocated by PyTorch, and 1.86 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
