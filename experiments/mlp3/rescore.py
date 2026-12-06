@@ -14,7 +14,7 @@
     uv run python -X utf8 experiments/mlp3/rescore.py --all           # results/mlp3/*/ と results/hh_improve/m3_*_s? を全部
     uv run python -X utf8 experiments/mlp3/rescore.py --all --kahan   # 採点済みのものに，V・g の足し算だけ補正和にした float32 を足す
 
-保存するもの: results/mlp3/_rescore/<tag>.json
+保存するもの: results/mlp3/_rescore/<tag>.json（旧形式の重みは old_<tag>.json）
     {"tag", "src", "val": {"float32": score, "float64": score}, "test": {...}}（score は eval_sets.score の結果）
 """
 import argparse
@@ -38,9 +38,10 @@ DTYPES = {'float32': torch.float32, 'float64': torch.float64}
 
 def prefix_of(path):
     # 新しい形式は <run_dir>/model_b1.pt，旧形式は <prefix>_b1.pt
+    # 旧形式（results/hh_improve/）には今の results/mlp3/ と同じタグ名（m3_base_s0 など）があるので，old_ を付けて分ける
     if os.path.isdir(path):
         return os.path.join(path, 'model'), os.path.basename(path.rstrip('/\\'))
-    return path, os.path.basename(path)
+    return path, 'old_' + os.path.basename(path)
 
 
 @torch.no_grad()

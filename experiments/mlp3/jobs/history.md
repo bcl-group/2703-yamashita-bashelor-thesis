@@ -22,6 +22,8 @@
 | 11/30 | `m3_cl_thr2.txt` → `/tmp/m3_cl.txt` | `_cl` | `--cl-lam 1`（`--cl-batch 1024`） | s0〜s3 は m3_cl_thr2 の中で，s4〜s7 は 12/02 から別に回した．s8・s9 は 12/03 に回さないことにした（始まった直後に止めた）．**選ばれた重みは全部 it 50,000（L_cl 前）** | 23, 24, 22, 23, 24, 24, 25, 24 |
 | 11/30 | `m3_clb8k.txt` | `_clb8k`，`_clthr2b8k` | `_cl` / `_clthr2` で `--cl-batch 8192` | `_clthr2b8k` は `_thr2` が崩れたので回さなかった．`_clb8k` も 12/03 に回さないことにした | — |
 | 12/02 | `m3_cl_relu.txt` | `_cl_relu` | `--cl-lam 1 --act relu` | GPU 0 で 2 本ずつ．s0・s1 まで回し，s2〜s9 は 12/03 に回さないことにした（始まった直後に止めた） | 20, 21 |
+| 12/03 | `m3_fill.txt` → `/tmp/m3_fill_g0.txt`，`g1`（行の偶奇で分け，1 枚 3 本並列） | 旧 4 設定（`m3_base`，`m3_hd`，`m3_hdf`，`m3_v2f05d`）の seed 0〜9，`m3_v2f05d_b16k`，`m3_hdf_h1k_b16k_s3` のやり直し | `jobs/m3_fill.txt` の先頭を参照 | 51 本中 32 本が終了．GPU 0 の 19 本（`v2f05d_b16k` s2・3・6〜9，`v2f05d` s0・2・4・6・8，`hdf` s0・2・4・6・8，`hd` s0・2・4）は始まってすぐ GPU のメモリ不足で落ちた（ログは `results/mlp3/logs/oom_1203/`） | — |
+| 12/04 | `m3_fill.txt` の終わっていない 19 本 → `/tmp/m3_fill2_g0.txt`（10 本，GPU 0），`g1`（9 本，GPU 1） | 同上 | 同上．1 枚 2 本並列，GPU 0 は `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` | 19 本終了（メモリ不足なし．GPU 0・1 とも 10〜11 GB） | — |
 | 12/03 | `m3_relu.txt` → `/tmp/m3_relu_g1.txt`（s0〜s4，GPU 1），`/tmp/m3_relu_g0.txt`（s5〜s9，GPU 0） | `_relu` | `--act relu` | 10 本終了 | 22, 23, 21, 23, 23, 23, 24, 23, 22, 23 |
 
 ## 活性化関数と L_cl の 2 × 2（12/03 時点）
