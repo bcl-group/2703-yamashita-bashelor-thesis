@@ -1,0 +1,106 @@
+{
+ "s1_SSR": {
+  "val": {
+   "n100": 22,
+   "gamma": 0.7787481297168584,
+   "fail": [
+    "v ramp 0-15",
+    "v ramp 0-25",
+    "v level+OU",
+    "v ramp 0-18 (500ms)",
+    "v ramp 0-22 (1000ms)",
+    "v ramp 0-28 (300ms)",
+    "v ramp-hold 16 (400ms)",
+    "v ramp-hold 24 (250ms)",
+    "v sin 3Hz 8±8",
+    "v sin 15Hz 8±6"
+   ]
+  },
+  "test": {
+   "n100": 23,
+   "gamma": 0.8885415585051833,
+   "fail": [
+    "ramp 0-20",
+    "ramp 0-30",
+    "sin 10Hz 7.5±7.5"
+   ]
+  }
+ },
+ "s1_RRS": {
+  "val": {
+   "n100": 23,
+   "gamma": 0.8307434158439208,
+   "fail": [
+    "v ramp 0-15",
+    "v ramp 0-25",
+    "v ramp 0-18 (500ms)",
+    "v ramp 0-22 (1000ms)",
+    "v ramp 0-28 (300ms)",
+    "v ramp-hold 16 (400ms)",
+    "v ramp-hold 24 (250ms)",
+    "v sin 3Hz 8±8",
+    "v sin 15Hz 8±6"
+   ]
+  },
+  "test": {
+   "n100": 23,
+   "gamma": 0.9143224148558452,
+   "fail": [
+    "ramp 0-20",
+    "ramp 0-30",
+    "OU 5±3"
+   ]
+  }
+ },
+ "s1_SRS": {
+  "val": {
+   "n100": 23,
+   "gamma": 0.8461953083359908,
+   "fail": [
+    "v ramp 0-15",
+    "v ramp 0-25",
+    "v ramp 0-18 (500ms)",
+    "v ramp 0-22 (1000ms)",
+    "v ramp 0-28 (300ms)",
+    "v ramp-hold 16 (400ms)",
+    "v ramp-hold 24 (250ms)",
+    "v sin 3Hz 8±8",
+    "v sin 15Hz 8±6"
+   ]
+  },
+  "test": {
+   "n100": 23,
+   "gamma": 0.9143224148558452,
+   "fail": [
+    "ramp 0-20",
+    "ramp 0-30",
+    "OU 5±3"
+   ]
+  }
+ },
+ "s1_RSS": {
+  "val": {
+   "n100": 24,
+   "gamma": 0.8512247824625232,
+   "fail": [
+    "v ramp 0-25",
+    "v ramp 0-18 (500ms)",
+    "v ramp 0-22 (1000ms)",
+    "v ramp 0-28 (300ms)",
+    "v ramp-hold 16 (400ms)",
+    "v ramp-hold 24 (250ms)",
+    "v sin 3Hz 8±8",
+    "v sin 15Hz 8±6"
+   ]
+  },
+  "test": {
+   "n100": 23,
+   "gamma": 0.9145526308978632,
+   "fail": [
+    "ramp 0-20",
+    "ramp 0-30",
+    "OU 5±3"
+   ]
+  }
+ }
+}

@@ -1,0 +1,19 @@
+# ReLU の調整（12/07）．比べる相手は m3_v2f05d_h4k_b16k_relu（幅 128，隠れ層 2 層，学習率 1e-3，計 110,000 回）の seed 0〜2
+# 学習済みの重みでブロックを入れ替えると，どのブロックを 1 個だけ ReLU にしても検証が落ちた（ブロック 3 が最大）ので，3 ブロックとも変える
+#   _relu_lr3  : 学習率 3e-3（計算量は同じ）
+#   _relu_long : 学習を 3 倍（事前 150,000 回 + DAgger 60,000 回 × 3 = 330,000 回．計算量は同じ）
+#   _relu_L3   : 隠れ層 3 層（掛け算は約 2 倍）
+#   _relu_H256 : 幅 256（掛け算は約 4 倍）
+# まず seed 0〜2 で，検証 32 本（float32）で選ぶ．良かったものだけ seed 3〜9 を足す
+--tag m3_v2f05d_h4k_b16k_relu_lr3_s0 --seed 0 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --pre-lr 3e-3
+--tag m3_v2f05d_h4k_b16k_relu_L3_s0 --seed 0 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --layers 3
+--tag m3_v2f05d_h4k_b16k_relu_H256_s0 --seed 0 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --H 256
+--tag m3_v2f05d_h4k_b16k_relu_lr3_s1 --seed 1 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --pre-lr 3e-3
+--tag m3_v2f05d_h4k_b16k_relu_L3_s1 --seed 1 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --layers 3
+--tag m3_v2f05d_h4k_b16k_relu_H256_s1 --seed 1 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --H 256
+--tag m3_v2f05d_h4k_b16k_relu_lr3_s2 --seed 2 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --pre-lr 3e-3
+--tag m3_v2f05d_h4k_b16k_relu_L3_s2 --seed 2 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --layers 3
+--tag m3_v2f05d_h4k_b16k_relu_H256_s2 --seed 2 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --H 256
+--tag m3_v2f05d_h4k_b16k_relu_long_s0 --seed 0 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --pre-iters 150000 --dagger-iters 60000
+--tag m3_v2f05d_h4k_b16k_relu_long_s1 --seed 1 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --pre-iters 150000 --dagger-iters 60000
+--tag m3_v2f05d_h4k_b16k_relu_long_s2 --seed 2 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --pre-iters 150000 --dagger-iters 60000
