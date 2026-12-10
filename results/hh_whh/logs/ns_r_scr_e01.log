@@ -1,0 +1,75 @@
+[ns_r_scr_e01 it 0 val] 100%: 3/32  平均 0.094  Γ 0.094  (213 s)  不一致: v step 7 (50-250ms) 0%, v const 6 0%, v const 6.5 0%, v const 8 0%, v const 15 0%, v ramp 0-25 0%, v sin 8Hz 6±6 0%, v sin 20Hz 8±8 0%, v pulse 15/1ms/15ms 0%, v random step -5~20 0%, v random step 0~20 0%, v random pulse 5ms 0%, v OU 6±3 0%, v OU 8±4 0%, v OU 7±5 (tau 5ms) 0%, v level+OU 0%, v ramp 0-22 (1000ms) 0%, v ramp 0-28 (300ms) 0%, v ramp 25-0 (500ms) 0%, v ramp-hold 16 (400ms) 0%, v ramp-hold 24 (250ms) 0%, v sin 3Hz 8±8 0%, v sin 6Hz 7±5 0%, v sin 12Hz 6±6 0%, v sin 15Hz 8±6 0%, v const 5.5 0%, v const 7.5 0%, v const 9 0%, v step 6.5 (100-400ms) 0%
+  ||W_hh||_F = 1.1361  ||W_hh||_2 = 0.1985
+it    500 loss 1.060e+04  ||W_hh||_F 1.3068  (350 s)
+it   1000 loss 3.515e+02  ||W_hh||_F 2.1380  (394 s)
+it   1500 loss 3.777e+01  ||W_hh||_F 2.5349  (424 s)
+it   2000 loss 1.211e+01  ||W_hh||_F 2.7188  (454 s)
+it   2500 loss 7.746e+00  ||W_hh||_F 2.9227  (502 s)
+it   3000 loss 4.102e+00  ||W_hh||_F 3.0146  (534 s)
+it   3500 loss 4.623e+00  ||W_hh||_F 3.1911  (573 s)
+it   4000 loss 6.970e+00  ||W_hh||_F 3.5015  (609 s)
+it   4500 loss 8.503e+00  ||W_hh||_F 3.6474  (663 s)
+it   5000 loss 5.923e+00  ||W_hh||_F 3.8132  (709 s)
+[ns_r_scr_e01 it 5000 val] 100%: 3/32  平均 0.094  Γ 0.094  (210 s)  不一致: v step 7 (50-250ms) 0%, v const 6 0%, v const 6.5 0%, v const 8 0%, v const 15 0%, v ramp 0-25 0%, v sin 8Hz 6±6 0%, v sin 20Hz 8±8 0%, v pulse 15/1ms/15ms 0%, v random step -5~20 0%, v random step 0~20 0%, v random pulse 5ms 0%, v OU 6±3 0%, v OU 8±4 0%, v OU 7±5 (tau 5ms) 0%, v level+OU 0%, v ramp 0-22 (1000ms) 0%, v ramp 0-28 (300ms) 0%, v ramp 25-0 (500ms) 0%, v ramp-hold 16 (400ms) 0%, v ramp-hold 24 (250ms) 0%, v sin 3Hz 8±8 0%, v sin 6Hz 7±5 0%, v sin 12Hz 6±6 0%, v sin 15Hz 8±6 0%, v const 5.5 0%, v const 7.5 0%, v const 9 0%, v step 6.5 (100-400ms) 0%
+  ||W_hh||_F = 3.8132  ||W_hh||_2 = 2.6166
+it   5500 loss 4.033e+00  ||W_hh||_F 4.1829  (1003 s)
+it   6000 loss 3.216e+00  ||W_hh||_F 4.3645  (1059 s)
+it   6500 loss 7.394e+00  ||W_hh||_F 5.1163  (1151 s)
+it   7000 loss 2.482e+00  ||W_hh||_F 5.1646  (1201 s)
+it   7500 loss 6.843e+00  ||W_hh||_F 5.7596  (1269 s)
+it   8000 loss 4.524e+00  ||W_hh||_F 5.8067  (1347 s)
+it   8500 loss 7.730e+00  ||W_hh||_F 5.9683  (1494 s)
+it   9000 loss 4.863e+00  ||W_hh||_F 6.1635  (1603 s)
+it   9500 loss 4.330e+00  ||W_hh||_F 6.2628  (1690 s)
+it  10000 loss 2.089e+00  ||W_hh||_F 6.3884  (1797 s)
+[ns_r_scr_e01 it 10000 val] 100%: 3/32  平均 0.094  Γ 0.094  (233 s)  不一致: v step 7 (50-250ms) 0%, v const 6 0%, v const 6.5 0%, v const 8 0%, v const 15 0%, v ramp 0-25 0%, v sin 8Hz 6±6 0%, v sin 20Hz 8±8 0%, v pulse 15/1ms/15ms 0%, v random step -5~20 0%, v random step 0~20 0%, v random pulse 5ms 0%, v OU 6±3 0%, v OU 8±4 0%, v OU 7±5 (tau 5ms) 0%, v level+OU 0%, v ramp 0-22 (1000ms) 0%, v ramp 0-28 (300ms) 0%, v ramp 25-0 (500ms) 0%, v ramp-hold 16 (400ms) 0%, v ramp-hold 24 (250ms) 0%, v sin 3Hz 8±8 0%, v sin 6Hz 7±5 0%, v sin 12Hz 6±6 0%, v sin 15Hz 8±6 0%, v const 5.5 0%, v const 7.5 0%, v const 9 0%, v step 6.5 (100-400ms) 0%
+  ||W_hh||_F = 6.3884  ||W_hh||_2 = 4.6157
+it  10500 loss 1.945e+00  ||W_hh||_F 6.5077  (2197 s)
+it  11000 loss 1.537e+00  ||W_hh||_F 6.6732  (2259 s)
+it  11500 loss 1.822e+00  ||W_hh||_F 6.9026  (2339 s)
+it  12000 loss 2.668e+00  ||W_hh||_F 7.3343  (2409 s)
+it  12500 loss 2.925e+00  ||W_hh||_F 7.6067  (2548 s)
+it  13000 loss 1.366e+00  ||W_hh||_F 7.7316  (2626 s)
+it  13500 loss 2.531e+00  ||W_hh||_F 7.9590  (2704 s)
+it  14000 loss 2.206e+00  ||W_hh||_F 7.9681  (2791 s)
+it  14500 loss 1.163e+00  ||W_hh||_F 8.1127  (2891 s)
+it  15000 loss 2.309e+00  ||W_hh||_F 8.3522  (2949 s)
+[ns_r_scr_e01 it 15000 val] 100%: 3/32  平均 0.094  Γ 0.094  (195 s)  不一致: v step 7 (50-250ms) 0%, v const 6 0%, v const 6.5 0%, v const 8 0%, v const 15 0%, v ramp 0-25 0%, v sin 8Hz 6±6 0%, v sin 20Hz 8±8 0%, v pulse 15/1ms/15ms 0%, v random step -5~20 0%, v random step 0~20 0%, v random pulse 5ms 0%, v OU 6±3 0%, v OU 8±4 0%, v OU 7±5 (tau 5ms) 0%, v level+OU 0%, v ramp 0-22 (1000ms) 0%, v ramp 0-28 (300ms) 0%, v ramp 25-0 (500ms) 0%, v ramp-hold 16 (400ms) 0%, v ramp-hold 24 (250ms) 0%, v sin 3Hz 8±8 0%, v sin 6Hz 7±5 0%, v sin 12Hz 6±6 0%, v sin 15Hz 8±6 0%, v const 5.5 0%, v const 7.5 0%, v const 9 0%, v step 6.5 (100-400ms) 0%
+  ||W_hh||_F = 8.3522  ||W_hh||_2 = 6.1406
+it  15500 loss 1.552e+00  ||W_hh||_F 8.4550  (3227 s)
+it  16000 loss 8.387e-01  ||W_hh||_F 8.5764  (3314 s)
+it  16500 loss 7.432e-01  ||W_hh||_F 8.7330  (3445 s)
+it  17000 loss 7.486e-01  ||W_hh||_F 8.9360  (3537 s)
+it  17500 loss 9.082e-01  ||W_hh||_F 9.1300  (3589 s)
+it  18000 loss 1.093e+00  ||W_hh||_F 9.2893  (3643 s)
+it  18500 loss 8.844e-01  ||W_hh||_F 9.3714  (3725 s)
+it  19000 loss 1.453e+00  ||W_hh||_F 9.4444  (3813 s)
+it  19500 loss 6.505e-01  ||W_hh||_F 9.5442  (3864 s)
+it  20000 loss 3.871e-01  ||W_hh||_F 9.6655  (3925 s)
+[ns_r_scr_e01 it 20000 val] 100%: 3/32  平均 0.094  Γ 0.094  (185 s)  不一致: v step 7 (50-250ms) 0%, v const 6 0%, v const 6.5 0%, v const 8 0%, v const 15 0%, v ramp 0-25 0%, v sin 8Hz 6±6 0%, v sin 20Hz 8±8 0%, v pulse 15/1ms/15ms 0%, v random step -5~20 0%, v random step 0~20 0%, v random pulse 5ms 0%, v OU 6±3 0%, v OU 8±4 0%, v OU 7±5 (tau 5ms) 0%, v level+OU 0%, v ramp 0-22 (1000ms) 0%, v ramp 0-28 (300ms) 0%, v ramp 25-0 (500ms) 0%, v ramp-hold 16 (400ms) 0%, v ramp-hold 24 (250ms) 0%, v sin 3Hz 8±8 0%, v sin 6Hz 7±5 0%, v sin 12Hz 6±6 0%, v sin 15Hz 8±6 0%, v const 5.5 0%, v const 7.5 0%, v const 9 0%, v step 6.5 (100-400ms) 0%
+  ||W_hh||_F = 9.6655  ||W_hh||_2 = 7.0922
+it  20500 loss 5.519e-01  ||W_hh||_F 9.7805  (4260 s)
+it  21000 loss 3.218e-01  ||W_hh||_F 9.8555  (4379 s)
+it  21500 loss 3.379e-01  ||W_hh||_F 9.9339  (4461 s)
+it  22000 loss 2.821e-01  ||W_hh||_F 10.0198  (4540 s)
+it  22500 loss 2.818e-01  ||W_hh||_F 10.0783  (4632 s)
+it  23000 loss 2.268e-01  ||W_hh||_F 10.1632  (4673 s)
+it  23500 loss 2.340e-01  ||W_hh||_F 10.2328  (4709 s)
+it  24000 loss 2.090e-01  ||W_hh||_F 10.3027  (4744 s)
+it  24500 loss 1.867e-01  ||W_hh||_F 10.3666  (4806 s)
+it  25000 loss 1.888e-01  ||W_hh||_F 10.4115  (4845 s)
+[ns_r_scr_e01 it 25000 val] 100%: 3/32  平均 0.094  Γ 0.094  (98 s)  不一致: v step 7 (50-250ms) 0%, v const 6 0%, v const 6.5 0%, v const 8 0%, v const 15 0%, v ramp 0-25 0%, v sin 8Hz 6±6 0%, v sin 20Hz 8±8 0%, v pulse 15/1ms/15ms 0%, v random step -5~20 0%, v random step 0~20 0%, v random pulse 5ms 0%, v OU 6±3 0%, v OU 8±4 0%, v OU 7±5 (tau 5ms) 0%, v level+OU 0%, v ramp 0-22 (1000ms) 0%, v ramp 0-28 (300ms) 0%, v ramp 25-0 (500ms) 0%, v ramp-hold 16 (400ms) 0%, v ramp-hold 24 (250ms) 0%, v sin 3Hz 8±8 0%, v sin 6Hz 7±5 0%, v sin 12Hz 6±6 0%, v sin 15Hz 8±6 0%, v const 5.5 0%, v const 7.5 0%, v const 9 0%, v step 6.5 (100-400ms) 0%
+  ||W_hh||_F = 10.4115  ||W_hh||_2 = 7.3480
+it  25500 loss 1.841e-01  ||W_hh||_F 10.4518  (4986 s)
+it  26000 loss 1.638e-01  ||W_hh||_F 10.4869  (5022 s)
+it  26500 loss 1.532e-01  ||W_hh||_F 10.5259  (5080 s)
+it  27000 loss 1.487e-01  ||W_hh||_F 10.5505  (15425 s)
+it  27500 loss 1.426e-01  ||W_hh||_F 10.5729  (15504 s)
+it  28000 loss 1.388e-01  ||W_hh||_F 10.5932  (15532 s)
+it  28500 loss 1.320e-01  ||W_hh||_F 10.6060  (15576 s)
+it  29000 loss 1.285e-01  ||W_hh||_F 10.6150  (15599 s)
+it  29500 loss 1.274e-01  ||W_hh||_F 10.6238  (15621 s)
+it  30000 loss 1.245e-01  ||W_hh||_F 10.6312  (15644 s)
+[ns_r_scr_e01 it 30000 val] 100%: 3/32  平均 0.096  Γ 0.097  (55 s)  不一致: v step 7 (50-250ms) 0%, v const 6 0%, v const 6.5 0%, v const 8 0%, v const 15 0%, v ramp 0-25 0%, v sin 8Hz 6±6 0%, v sin 20Hz 8±8 0%, v pulse 15/1ms/15ms 0%, v random step -5~20 4%, v random step 0~20 0%, v random pulse 5ms 0%, v OU 6±3 0%, v OU 8±4 0%, v OU 7±5 (tau 5ms) 0%, v level+OU 0%, v ramp 0-22 (1000ms) 0%, v ramp 0-28 (300ms) 0%, v ramp 25-0 (500ms) 3%, v ramp-hold 16 (400ms) 0%, v ramp-hold 24 (250ms) 0%, v sin 3Hz 8±8 0%, v sin 6Hz 7±5 0%, v sin 12Hz 6±6 0%, v sin 15Hz 8±6 0%, v const 5.5 0%, v const 7.5 0%, v const 9 0%, v step 6.5 (100-400ms) 0%
+  ||W_hh||_F = 10.6312  ||W_hh||_2 = 7.4196
+[ns_r_scr_e01 (val best it 30000)] 100%: 0/26  平均 0.005  Γ 0.008  (201 s)  不一致: step 10 (50-150ms) 0%, step 5 (50-250ms) 0%, step 30 1ms 0%, step -5 (50-150ms) 0%, const 2.5 0%, const 5 0%, const 7 0%, const 10 0%, const 20 0%, ramp 0-20 0%, ramp 0-30 0%, sin 5Hz 5±5 0%, sin 10Hz 7.5±7.5 0%, sin 50Hz 10±10 0%, pulse 10/1ms/10ms 0%, pulse 20/25ms/50ms 0%, pulse 40/0.5ms/20ms 0%, random step -5~20/20ms 8%, random step 0~20/10ms 0%, random pulse 5ms 0%, random pulse 1ms 0~40 0%, OU 5±3 0%, OU 10±3 0%, OU 7±5 (tau 5ms) 0%, level+OU 0%, munechika train 6%

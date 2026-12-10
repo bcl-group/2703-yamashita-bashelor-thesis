@@ -201,6 +201,20 @@ def coincidence_factor(t_true, t_pred, T, window=MATCH_MS):
     return (n_coincident(t_true, t_pred, window) - 2.0 * nu * window * n1) / (0.5 * (n1 + n2)) / norm
 
 
+def kept(name):
+    # 採点・モデル選びに使う電流か（12/10 決定: ランプと正弦波は外す。名前に ramp を含むもの、sin で始まるもの）
+    n = name[2:] if name.startswith('v ') else name
+    return 'ramp' not in n and not n.startswith('sin ')
+
+
+def summary_kept(res):
+    # score の結果からランプと正弦波を除いた n100, mean, gamma（検証 17 本・テスト 21 本）
+    rows = [r for r in res['rows'] if kept(r['name'])]
+    return {'n': len(rows), 'n100': int(sum(r['match'] == 1.0 for r in rows)),
+            'mean': float(np.mean([r['match'] for r in rows])),
+            'gamma': float(np.nanmean([r['gamma'] for r in rows]))}
+
+
 def score(ref, V_pred, label=None):
     """
     V_pred: (n, N_max - 1)。V_pred[i, k] は k+1 ステップ目。正解 V[i][1:] と比べる（旧 hh_bench.score と同じ）
@@ -219,8 +233,10 @@ def score(ref, V_pred, label=None):
     res = {'set': ref.name, 'n': len(rows), 'n100': int(sum(r['match'] == 1.0 for r in rows)),
            'mean': float(np.mean([r['match'] for r in rows])),
            'gamma': float(np.nanmean([r['gamma'] for r in rows])), 'rows': rows}
+    res['kept'] = summary_kept(res)
     if label:
-        fails = ', '.join('{} {:.0%}'.format(r['name'], r['match']) for r in rows if r['match'] < 1)
-        print('[{} {}] 100%: {}/{}  平均 {:.3f}  Γ {:.3f}  不一致: {}'.format(
-            label, ref.name, res['n100'], res['n'], res['mean'], res['gamma'], fails), flush=True)
+        k = res['kept']
+        fails = ', '.join('{} {:.0%}'.format(r['name'], r['match']) for r in rows if r['match'] < 1 and kept(r['name']))
+        print('[{} {}] ランプ・sin を除く 100%: {}/{}  平均 {:.3f}  Γ {:.3f}（全部 {}/{}）  不一致: {}'.format(
+            label, ref.name, k['n100'], k['n'], k['mean'], k['gamma'], res['n100'], res['n'], fails), flush=True)
     return res

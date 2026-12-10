@@ -1,0 +1,9 @@
+# ReLU で，標準化ありとなしを比べる（12/10）．苦手な電流は v3（ランプと正弦波なし．currents.py）
+# モデルを選ぶのは，ランプと正弦波を除いた検証 17 本（train.py の validate）
+# 学習は基準と同じ: 事前学習 50,000 回 + DAgger 3 回 × 20,000 回（DAgger の電流は通常 128 本 + 苦手 v3 128 本 × 1 s）
+--tag m3_v3f05d_h4k_b16k_relu_s0 --seed 0 --hard-set v3 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu
+--tag m3_v3f05d_h4k_b16k_relu_nostd_s0 --seed 0 --hard-set v3 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --no-std
+--tag m3_v3f05d_h4k_b16k_relu_s1 --seed 1 --hard-set v3 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu
+--tag m3_v3f05d_h4k_b16k_relu_nostd_s1 --seed 1 --hard-set v3 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --no-std
+--tag m3_v3f05d_h4k_b16k_relu_s2 --seed 2 --hard-set v3 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu
+--tag m3_v3f05d_h4k_b16k_relu_nostd_s2 --seed 2 --hard-set v3 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --act relu --no-std

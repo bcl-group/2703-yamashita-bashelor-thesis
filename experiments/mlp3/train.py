@@ -222,7 +222,8 @@ def train(a, run_dir):
     def validate(it):
         # float32 のまま検証 32 本で採点し、最良なら保存する。損失の記録もここで書き出す（途中で止まっても残る）
         nonlocal best
-        r = es.score(val_ref, model.run(val_ref.I), label='{} it {}'.format(a.tag, it))
+        # 選ぶのはランプと正弦波を除いた検証 17 本で（12/10）。val_history.csv もこの 17 本の値
+        r = es.score(val_ref, model.run(val_ref.I), label='{} it {}'.format(a.tag, it))['kept']
         val_rows.append((it, r['n100'], r['mean'], r['gamma']))
         if (r['n100'], r['mean']) > best[:2]:
             best = (r['n100'], r['mean'], it)
@@ -292,7 +293,7 @@ def main():
     p.add_argument('--hard', type=int, default=256, help='苦手な電流の本数')
     p.add_argument('--hard-ms', type=float, default=3000.0, help='苦手な電流 1 本の長さ [ms]')
     p.add_argument('--hard-stride', type=int, default=10, help='苦手な電流の状態を何ステップごとに取るか')
-    p.add_argument('--hard-set', default='v1', choices=['v1', 'v2'], help='苦手な電流の作り方（currents.py）')
+    p.add_argument('--hard-set', default='v1', choices=['v1', 'v2', 'v3'], help='苦手な電流の作り方（currents.py）．v3 はランプと正弦波なし')
     p.add_argument('--hard-frac', type=float, default=0.0,
                    help='ミニバッチのうち苦手な電流の状態から取る割合（0 なら全体から一様）')
     p.add_argument('--x32', action='store_true', help='状態を float32 で持つ（メモリ半分。正解は float64 で計算）')

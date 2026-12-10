@@ -5,6 +5,8 @@
     hard(B, N, rng, kind='v1')    苦手な場面を多く含む電流 (B, N)
         v1: 長い一定・ゆっくりしたランプ・閾値付近の揺らぎ（第 8 ラウンドまで、m3_hdf）
         v2: v1 に加えて、静止からの一定（閾値付近）・0 からのランプ・正弦波を重点的に（m3_v2f05d）
+        v3: v2 からゆっくりしたランプと正弦波を抜き（12/10 に採点から外した），検証・テストに残る種類
+            （一定・段階・パルス列・強い OU・水準の切り替え + OU）を増やしたもの
 
 乱数を引く順番は experiments/hh_surrogate/hh_improve.py の gen_current / gen_hard_set と同じ。
 同じ seed なら同じ電流になる（旧コードの学習を同じ条件で作り直せる）。
@@ -176,10 +178,69 @@ def _hard_v2_one(N, rng):
     return I
 
 
+# v3 の種類と割合（12/10）。ランプ（ramp0, ramp）と正弦波（sin）は使わない
+HARD_V3 = {'const': 0.35, 'hold': 0.15, 'nearou': 0.15, 'pulse': 0.15, 'levelou': 0.2}
+
+
+def _hard_v3_one(N, rng):
+    """
+    種類を HARD_V3 の割合で選ぶ:
+      const   : v2 と同じ（[休み 30〜150 ms] + [一定 150〜700 ms] のくり返し．水準は _const_level）
+      hold    : v1 と同じ（50〜500 ms の一定区間を続ける）+ 弱い OU
+      nearou  : v1 と同じ（閾値付近の平均 U[4, 10] + OU τ 1〜10 ms，σ 0〜3）
+      pulse   : 50〜500 ms ごとに，土台 U[-2, 8] の上に規則的なパルス列（高さ U[5, 40]，幅 0.5〜25 ms（対数一様），
+                周期 = 幅 + 隙間 2〜50 ms）か，ランダムな時刻のパルス（平均の間隔 5〜30 ms，幅 0.5〜5 ms）を乗せる
+      levelou : 20〜300 ms ごとに水準 U[0, 15] を切り替え，強い OU（τ 1〜10 ms，σ U[2, 6]）を重ねる
+                （学習の通常の電流は σ ≤ 3．検証・テストの OU は σ 3〜5）
+    const，pulse は半分の本数に弱い OU（τ 1〜5 ms，σ 0〜1）を重ねる
+    """
+    kinds = list(HARD_V3)
+    p = np.array([HARD_V3[k] for k in kinds])
+    kind = kinds[rng.choice(len(kinds), p=p / p.sum())]
+    if kind in ('hold', 'nearou'):
+        I = _hard_levels(kind, N, rng)
+        return I + _ou_fast(N, *_hard_ou(kind, rng), rng)
+    I = np.zeros(N)
+    t, first = 0, True
+    if kind == 'levelou':
+        while t < N:
+            L = max(1, int(rng.uniform(20, 300) / DT))
+            I[t:t + L] = rng.uniform(0, 15)
+            t += L
+        return I + _ou_fast(N, rng.uniform(1, 10), rng.uniform(2, 6), rng)
+    while t < N:
+        if kind == 'const':
+            if not (first and rng.random() < 0.5):
+                t += max(1, int(rng.uniform(30, 150) / DT))
+            L = max(1, int(rng.uniform(150, 700) / DT))
+            I[t:t + L] = _const_level(rng)
+            t += L
+        else:                                                      # pulse
+            L = max(1, int(rng.uniform(50, 500) / DT))
+            seg = np.full(L, rng.uniform(-2, 8))
+            amp = rng.uniform(5, 40)
+            if rng.random() < 0.5:                                 # 規則的なパルス列
+                w = max(1, int(math.exp(rng.uniform(math.log(0.5), math.log(25))) / DT))
+                per = w + max(1, int(rng.uniform(2, 50) / DT))
+                for k in range(int(rng.uniform(0, per)), L, per):
+                    seg[k:k + w] += amp
+            else:                                                  # ランダムな時刻のパルス
+                gap = rng.uniform(5, 30)
+                for k in rng.integers(0, L, size=rng.poisson(L * DT / gap)):
+                    seg[k:k + max(1, int(rng.uniform(0.5, 5) / DT))] += amp
+            n = len(I[t:t + L])
+            I[t:t + L] = seg[:n]
+            t += L
+        first = False
+    if rng.random() < 0.5:
+        I += _ou_fast(N, rng.uniform(1, 5), rng.uniform(0, 1), rng)
+    return I
+
+
 def normal(B, N, rng):
     return torch.from_numpy(np.stack([_normal_one(N, rng) for _ in range(B)]))
 
 
 def hard(B, N, rng, kind='v1'):
-    one = {'v1': _hard_v1_one, 'v2': _hard_v2_one}[kind]
+    one = {'v1': _hard_v1_one, 'v2': _hard_v2_one, 'v3': _hard_v3_one}[kind]
     return torch.from_numpy(np.stack([one(N, rng) for _ in range(B)]))

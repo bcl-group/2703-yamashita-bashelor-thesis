@@ -671,9 +671,28 @@ def _hard_v1_levels(kind, N, rng):
     return I + _ou(N, tau, sig, rng)
 
 
+def _mlp3_currents():
+    # experiments/mlp3/currents.py を読み込む（mlp3 の hh.py を先に読み込ませるため，一時的に sys.path の先頭に置く）
+    import importlib, sys as _sys
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mlp3')
+    saved = {k: _sys.modules.pop(k, None) for k in ('hh', 'currents')}   # 同名の別モジュールのキャッシュをよける
+    _sys.path.insert(0, d)
+    try:
+        return importlib.import_module('currents')
+    finally:
+        _sys.path.remove(d)
+        for k, m in saved.items():           # mlp3 の hh.py・currents.py をほかのモジュールから見えないようにする
+            _sys.modules.pop(k, None)
+            if m is not None:
+                _sys.modules[k] = m
+
+
 def gen_hard_set(B, N, rng, hard_set='v1'):
     # 苦手な電流 B 本 (B, N) の torch テンソル。v1 は従来の gen_hard（第8ラウンドまで）、v2 は gen_hard_v2
-    if hard_set == 'v2':
+    if hard_set == 'v3':
+        # v3（ランプと正弦波なし，12/10）は experiments/mlp3/currents.py だけにある
+        I = _mlp3_currents().hard(B, N, rng, 'v3').numpy()
+    elif hard_set == 'v2':
         I = gen_hard_v2(B, N, rng)
     else:
         I = np.stack([gen_hard(N, rng) for _ in range(B)])

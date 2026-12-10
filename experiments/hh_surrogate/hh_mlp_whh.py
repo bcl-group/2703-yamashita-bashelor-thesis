@@ -186,6 +186,13 @@ def pre(a):
         net = net.float()
     else:
         net = new_net(a.cell, a.H, a.layers)
+    # ゲートの損失の重み（1/σ_Δg）。--no-std でも損失の重みは変えず，モデルの入出力の標準化だけを外す
+    gsc = net.os_[1:].clone().float()
+    if a.no_std:
+        # 入力 [V, m, h, n, I] も出力 [ΔV, Δm, Δh, Δn] も物理単位のまま NN に通す（平均 0，標準偏差 1 にする）
+        assert a.init == 'scratch', '--no-std は 0 から学習するときだけ'
+        with torch.no_grad():
+            net.im.zero_(); net.is_.fill_(1.0); net.om.zero_(); net.os_.fill_(1.0)
     if a.cell == 'mlpr' and a.init == 'scratch' and a.eps0 >= 0:
         with torch.no_grad():   # 0 からのとき W_hh の初期値を eps0 R にそろえる（既定の一様乱数を使わない）
             H = a.H
@@ -257,7 +264,7 @@ def pre(a):
         t_ = yt[:, a.burn:]
         e0 = (y[..., 0] - t_[..., 0]) / t_[..., 0].abs().clamp(min=a.rel)
         loss = nn.functional.huber_loss(e0, torch.zeros_like(e0), delta=1.0) \
-            + (((y[..., 1:] - t_[..., 1:]) / net.os_[1:]) ** 2).mean()
+            + (((y[..., 1:] - t_[..., 1:]) / gsc) ** 2).mean()
         if a.whh_pen > 0 and net.cfg['cell'] == 'mlpr':
             loss = loss + a.whh_pen * net.whh().pow(2).sum()
         opt.zero_grad()
@@ -282,9 +289,260 @@ def pre(a):
               ensure_ascii=False, indent=0)
 
 
+def _kept(name):
+    # 採点・モデル選びに使う電流か（ランプと正弦波を外す。experiments/mlp3/eval_sets.kept と同じ）
+    n = name[2:] if name.startswith('v ') else name
+    return 'ramp' not in n and not n.startswith('sin ')
+
+
+def run_iv(net, I_np, rest_ms=20.0):
+    """
+    入力 I だけ・出力 ΔV だけの RNN（iv）で V を作る。I_np: (B, N) -> V: (B, N-1)（run_state と同じ約束）
+    V は NN に入れない。V(t+1) = V(t) + ΔV(t)，V(0) = 静止電位．最初に rest_ms だけ I = 0 を入れる
+    学習と同じく，休みの間の ΔV も V に足す．V の上下限は記録する値にだけ掛け，足し合わせには掛けない（学習と同じ）
+    """
+    B, N = I_np.shape
+    I = torch.from_numpy(I_np).to(hi.DEV).to(net.im.dtype)
+    hs = net.zeros(B, net.im.dtype)
+    V = torch.full((B,), hi.H_.V_REST, dtype=torch.float64)
+    out = torch.empty(B, N - 1, dtype=torch.float64)
+    u0 = ((torch.zeros(B, 1, dtype=net.im.dtype) - net.im) / net.is_)
+    with torch.no_grad():
+        for _ in range(int(rest_ms / hi.DT)):
+            hs = net._step(u0, hs)
+            V = V + (net.out(hs[-1]) * net.os_ + net.om)[:, 0].double()
+        for k in range(N - 1):
+            hs = net._step((I[:, k, None] - net.im) / net.is_, hs)
+            dv = net.out(hs[-1]) * net.os_ + net.om
+            V = V + dv[:, 0].double()
+            out[:, k] = V.clamp(-100.0, 60.0)
+    return out.cpu().numpy()
+
+
+def iv(a):
+    """
+    入力 I だけ・出力 ΔV だけの RNN 1 個（cell='mlpr'，活性化関数は --act）。V もゲートも NN に入れず，隠れ状態 z1 が持つ。
+      z1(t) = act(W1 u(t) + W_hh z1(t-1) + b1)，u(t) = 標準化した I(t)
+      z2(t) = act(W2 z1(t) + b2)，ΔV(t) = 標準化を戻した W_out z2(t) + b_out，V(t+1) = V(t) + ΔV(t)
+    出力を NN に戻さないので，学習と評価の回し方は同じ（教師強制と「戻して回す」の区別がない）。
+    学習（truncated BPTT）:
+      1. 静止状態から HH を回した軌道の在庫を作る（通常の電流 bank 本 + 苦手な電流 hard 本，各 rest 20 ms + ep_ms）
+      2. batch 本の軌道を選び，隠れ状態 0・V = 静止電位から seg ステップずつ流す。区切りごとに 1 回更新し，
+         隠れ状態と累積した V は次の区切りへ（勾配は切って）引き継ぐ
+      3. 損失 = ΔV の相対誤差の Huber（下限 rel mV．Markov MLP と同じ）
+               + v_lam × 累積した V の誤差の Huber（尺度 vs mV）
+    検証 32 本で eval_every ごとに採点し，最良を results/hh_improve/<tag>.pt に保存．最後にテスト 26 本で採点する
+    """
+    import time
+    assert a.seg > 0 and a.batch > 0, '--seg と --batch は正の整数'
+    torch.manual_seed(a.seed)
+    rng = np.random.default_rng(a.seed)
+    R = int(20.0 / hi.DT)                       # 評価と同じ，最初の 20 ms は I = 0
+    N = R + int(a.ep_ms / hi.DT)
+    nb_h = int(round(a.batch * a.hard_frac)) if a.hard > 0 else 0
+
+    def make_bank():
+        I_ = hi.gen_current(a.bank, N - R, rng)
+        if a.hard > 0:
+            I_ = torch.cat([I_, hi.gen_hard_set(a.hard, N - R, rng, a.hard_set)])
+        I_ = torch.cat([torch.zeros(I_.shape[0], R, dtype=I_.dtype), I_], 1)      # (本数, N)
+        V_, _ = hi.hh_sim(I_)                                                    # (本数, N+1)
+        return I_.float(), V_.float()
+
+    bI, bV = make_bank()
+    net = NetR(1, a.H, a.layers, 1, cell='mlpr', act=a.act)
+    net.set_scalers(bI.reshape(-1, 1), (bV[:, 1:] - bV[:, :-1]).reshape(-1, 1))
+    if a.no_std:
+        # 入力 I も出力 ΔV も物理単位のまま NN に通す（損失は ΔV の相対誤差と V の誤差なので，重みは変わらない）
+        with torch.no_grad():
+            net.im.zero_(); net.is_.fill_(1.0); net.om.zero_(); net.os_.fill_(1.0)
+    with torch.no_grad():
+        H = a.H
+        W = net.mlp[0].weight
+        if a.whh_init == 'eye':                                                  # IRNN（Le ら 2015）: W_hh = eps0 I
+            W[:, -H:] = a.eps0 * torch.eye(H, device=W.device)
+        else:
+            Rm = torch.randn(H, H, generator=torch.Generator().manual_seed(a.seed), device='cpu') / H ** 0.5
+            W[:, -H:] = a.eps0 * Rm.to(W.device)
+    net = net.float()
+    opt = torch.optim.Adam(net.parameters(), lr=a.lr)
+    os.makedirs(OUT, exist_ok=True)
+    path = os.path.join(hi.OUT_DIR, a.tag + '.pt')
+    log = {'args': vars(a), 'loss': [], 'eval': []}
+    best = (-1, -1.0, 0)
+    t0 = time.time()
+
+    def evaluate(it):
+        nonlocal best
+        net.double()
+        r = hi.hb.score(lambda I_: run_iv(net, I_), '{} it {} val'.format(a.tag, it), val=True)
+        net.float()
+        # 選ぶのはランプと正弦波を除いた検証 17 本で（12/10）
+        k = [x for x in r['rows'] if _kept(x['name'])]
+        r = {'n100': int(sum(x['match'] == 1.0 for x in k)), 'mean': float(np.mean([x['match'] for x in k])),
+             'gamma': float(np.mean([x['gamma'] for x in k]))}
+        print('  ランプ・sin を除く検証: {}/{}  平均 {:.3f}  Γ {:.3f}'.format(r['n100'], len(k), r['mean'], r['gamma']),
+              flush=True)
+        row = {'it': it, 'n100': r['n100'], 'mean': r['mean'], 'gamma': r['gamma']}
+        row.update(norms(net))
+        print('  ||W_hh||_F = {fro:.4f}  ||W_hh||_2 = {spec:.4f}'.format(**row), flush=True)
+        log['eval'].append(row)
+        if (r['n100'], r['mean']) > best[:2]:
+            best = (r['n100'], r['mean'], it)
+            hi.save_net(net, path, {'it': it, 'io': 'iv'})
+        json.dump(log, open(os.path.join(hi.OUT_DIR, a.tag + '.json'), 'w', encoding='utf-8'),
+                  ensure_ascii=False, indent=0)
+
+    evaluate(0)
+    it = 0
+    while it < a.iters:
+        # batch 本の軌道を選ぶ（nb_h 本は苦手な電流から）
+        n_norm = bI.shape[0] - (a.hard if a.hard > 0 else 0)
+        idx = np.concatenate([rng.integers(0, n_norm, size=a.batch - nb_h),
+                              rng.integers(n_norm, bI.shape[0], size=nb_h)])
+        idx = torch.from_numpy(idx).to(hi.DEV)
+        I_b, V_b = bI[idx], bV[idx]
+        dV_b = V_b[:, 1:] - V_b[:, :-1]                                           # (batch, N)
+        hs = net.zeros(a.batch, torch.float32)
+        Vh = V_b[:, 0].clone()
+        for c in range(0, N, a.seg):
+            if it >= a.iters:
+                break
+            for gr in opt.param_groups:
+                gr['lr'] = hi.lr_at(it, a.iters, a.lr)
+            u = (I_b[:, c:c + a.seg, None] - net.im) / net.is_
+            ys = []
+            for k in range(u.shape[1]):
+                hs = net._step(u[:, k], hs)
+                ys.append(net.out(hs[-1]))
+            dv = (torch.stack(ys, 1) * net.os_ + net.om)[..., 0]                   # (batch, seg)
+            t_ = dV_b[:, c:c + a.seg]
+            e0 = (dv - t_) / t_.abs().clamp(min=a.rel)
+            l_dv = nn.functional.huber_loss(e0, torch.zeros_like(e0), delta=1.0)
+            Vc = Vh[:, None] + torch.cumsum(dv, 1)                                 # 累積した V
+            ev = (Vc - V_b[:, c + 1:c + 1 + dv.shape[1]]) / a.vs
+            l_v = nn.functional.huber_loss(ev, torch.zeros_like(ev), delta=1.0)   # v_lam = 0 でも記録はする
+            loss = l_dv + a.v_lam * l_v
+            opt.zero_grad()
+            loss.backward()
+            nn.utils.clip_grad_norm_(net.parameters(), 1.0)
+            opt.step()
+            hs = [h.detach() for h in hs]
+            Vh = Vc[:, -1].detach()
+            log['loss'].append(loss.item())
+            log.setdefault('loss_parts', []).append((l_dv.item(), l_v.item()))
+            it += 1
+            if it % 500 == 0:
+                print('it {:6d} loss {:.3e}  ||W_hh||_F {:.4f}  ({:.0f} s)'.format(
+                    it, np.mean(log['loss'][-500:]), norms(net)['fro'], time.time() - t0), flush=True)
+            if it % a.eval_every == 0 or it == a.iters:
+                evaluate(it)
+            if it % a.bank_every == 0:
+                bI, bV = make_bank()
+    hi.Net = NetR
+    net = hi.load_net(path)
+    log['best'] = best
+    log['test'] = hi.hb.score(lambda I_: run_iv(net, I_), '{} (val best it {})'.format(a.tag, best[2]))
+    log['test_norms'] = norms(net)
+    log['sec'] = time.time() - t0
+    json.dump(log, open(os.path.join(hi.OUT_DIR, a.tag + '.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, indent=0)
+    iv_outputs(net, a, log)
+
+
+def iv_outputs(net, a, log):
+    """
+    iv の結果を数値と図で残す（results/hh_whh/iv/<tag>/）．縦軸はセットの中の全電流で共通（experiments/mlp3/outputs.py と同じ範囲）
+      loss.csv，loss.png    : 学習の損失（ΔV の相対誤差，累積した V の誤差，合計）の推移と，検証（ランプ・sin を除く 17 本）の推移
+      responses_<set>.npz   : 検証 32 本・テスト 26 本の I，HH の V，予測の V（電流をつないだ配列と区切り offsets）
+      figs/<set>/<番号>_<名前>_V.png : 上 = 入力電流，下 = V（黒 = HH，橙 = 予測）
+    この型は V とゲートを NN に入れないので，ゲート変数と α β の図はない（隠れ状態が持つ）
+    """
+    import csv
+    import re
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    plt.rcParams['font.family'] = ['Yu Gothic', 'Meiryo', 'MS Gothic', 'Noto Sans CJK JP', 'IPAexGothic', 'DejaVu Sans']
+    V_LIM, I_LIM = (-90.0, 75.0), (-10.0, 45.0)
+    run_dir = os.path.join(OUT, 'iv', a.tag)
+    os.makedirs(run_dir, exist_ok=True)
+    parts = np.array(log.get('loss_parts', []), dtype=float).reshape(-1, 2)
+    tot = np.array(log['loss'], dtype=float)
+    every = 100                                                                   # 100 回ごとの平均で残す
+    nb = len(tot) // every
+    its = (np.arange(nb) + 1) * every
+    avg = lambda x: x[:nb * every].reshape(nb, every).mean(1)
+    with open(os.path.join(run_dir, 'loss.csv'), 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['it', 'loss_dV', 'loss_V', 'loss_total'])
+        for row in zip(its, avg(parts[:, 0]), avg(parts[:, 1]), avg(tot)):
+            w.writerow(row)
+    with open(os.path.join(run_dir, 'val_history.csv'), 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['it', 'n100_17', 'mean_match_17', 'gamma_17'])
+        for e in log['eval']:
+            w.writerow([e['it'], e['n100'], e['mean'], e['gamma']])
+    fig, ax = plt.subplots(2, 1, figsize=(8, 6), sharex=True, constrained_layout=True)
+    if nb:
+        ax[0].semilogy(its, avg(parts[:, 0]), label='ΔV の相対誤差（Huber）')
+        ax[0].semilogy(its, avg(parts[:, 1]), label='累積した V の誤差（Huber，尺度 {:g} mV）'.format(a.vs))
+        ax[0].semilogy(its, avg(tot), 'k', lw=1, label='合計（V の項 × {:g}）'.format(a.v_lam))
+    ax[0].set_ylabel('学習の損失')
+    ax[0].legend(fontsize=8)
+    ev = np.array([(e['it'], e['mean'], e['gamma']) for e in log['eval']], dtype=float).reshape(-1, 3)
+    ax[1].plot(ev[:, 0], ev[:, 2], 'o-', label='検証 17 本の平均 Γ')
+    ax[1].plot(ev[:, 0], ev[:, 1], 's--', label='検証 17 本の平均一致率')
+    ax[1].set_ylim(0.0, 1.05)
+    ax[1].set_xlabel('学習の回数')
+    ax[1].legend(fontsize=8, loc='lower right')
+    fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+    plt.close(fig)
+    net = net.double()
+    for set_name, val in (('val', True), ('test', False)):
+        names, I, Vt, lens = hi.hb.reference(val)
+        Vp = run_iv(net, I)
+        res = hi.hb.score(lambda _: Vp, None, val=val)
+        Vp_list = [np.concatenate([[hi.H_.V_REST], Vp[i, :lens[i] - 1]]) for i in range(len(names))]
+        Vt_list = [np.concatenate([[hi.H_.V_REST], np.asarray(Vt[i])]) for i in range(len(names))]
+        off = np.concatenate([[0], np.cumsum([len(v) for v in Vt_list])])
+        np.savez_compressed(os.path.join(run_dir, 'responses_{}.npz'.format(set_name)), names=np.array(names),
+                            offsets=off, dt=hi.DT, I=np.concatenate([I[i, :len(Vt_list[i])] for i in range(len(names))]).astype(np.float32),
+                            V_true=np.concatenate(Vt_list).astype(np.float32), V_pred=np.concatenate(Vp_list).astype(np.float32))
+        json.dump(res, open(os.path.join(run_dir, 'score_{}.json'.format(set_name)), 'w', encoding='utf-8'),
+                  ensure_ascii=False, indent=0)
+        out = os.path.join(run_dir, 'figs', set_name)
+        os.makedirs(out, exist_ok=True)
+        for i, (name, row) in enumerate(zip(names, res['rows'])):
+            n = len(Vt_list[i])
+            st = max(1, -(-n // 200_000))
+            t = np.arange(n)[::st] * hi.DT
+            fig, ax = plt.subplots(2, 1, figsize=(10, 4.5), sharex=True, height_ratios=[1, 2.5], constrained_layout=True)
+            ax[0].plot(t, I[i, :n][::st], 'k', lw=0.8)
+            ax[0].set_ylim(*I_LIM)
+            ax[0].set_ylabel('I [µA/cm²]')
+            ax[1].plot(t, Vt_list[i][::st], color='black', lw=0.8, label='HH')
+            ax[1].plot(t, Vp_list[i][::st], color='#eb6834', lw=0.8, ls='--', label='RNN（入力 I・出力 ΔV）')
+            ax[1].set_ylim(*V_LIM)
+            ax[1].set_ylabel('V [mV]')
+            ax[1].set_xlabel('時刻 [ms]')
+            ax[1].legend(fontsize=8, loc='upper right')
+            ax[1].text(0.01, 0.03, 'RMSE {:.2f} mV'.format(row['rmse']), transform=ax[1].transAxes, fontsize=8)
+            ax[0].set_title('{}（スパイク 正解 {} / 予測 {}、一致率 {:.2f}、Γ {:.3f}）'.format(
+                name, *row['spikes'], row['match'], row['gamma']), fontsize=9)
+            fig.savefig(os.path.join(out, '{:02d}_{}_V.png'.format(i, re.sub(r'[^0-9A-Za-z.+\-]+', '_', name).strip('_'))), dpi=110)
+            plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['check', 'sweep', 'ft', 'pre'])
+    ap.add_argument('cmd', choices=['check', 'sweep', 'ft', 'pre', 'iv'])
+    # iv（入力 I だけ・出力 ΔV だけ）
+    ap.add_argument('--act', default='silu', choices=['silu', 'relu'], help='iv の活性化関数')
+    ap.add_argument('--seg', type=int, default=200, help='iv: 1 回の更新で流すステップ数（truncated BPTT の区切り）')
+    ap.add_argument('--v-lam', type=float, default=0.1, help='iv: 累積した V の誤差の重み')
+    ap.add_argument('--vs', type=float, default=1.0, help='iv: V の誤差の尺度 [mV]')
+    ap.add_argument('--whh-init', default='rand', choices=['rand', 'eye'], help='iv: W_hh の初期値 eps0 R か eps0 I')
     # pre（系列版の摂動事前学習）
     ap.add_argument('--init', default='mm_rel', choices=['mm_rel', 'scratch'])
     ap.add_argument('--cell', default='mlpr', choices=['mlpr', 'mlp'])
@@ -303,9 +561,11 @@ def main():
     ap.add_argument('--ep-ms', type=float, default=100.0)
     ap.add_argument('--hard', type=int, default=0, help='苦手な電流の在庫の本数（0 なら使わない）')
     ap.add_argument('--hard-ms', type=float, default=1000.0, help='苦手な電流 1 本の長さ [ms]')
-    ap.add_argument('--hard-set', default='v2', choices=['v1', 'v2'])
+    ap.add_argument('--hard-set', default='v2', choices=['v1', 'v2', 'v3'])
     ap.add_argument('--hard-frac', type=float, default=0.5, help='1 バッチのうち苦手な電流から取る窓の割合')
     ap.add_argument('--seed', type=int, default=0)
+    ap.add_argument('--no-std', action='store_true',
+                    help='入出力の標準化をしない（--init scratch のときだけ）。ゲートの損失の重みは標準化ありと同じ')
     # 共通
     ap.add_argument('--device', default='cpu', help='cpu か cuda')
     ap.add_argument('--out', default=None, help='出力先（既定: results/hh_improve と results/hh_whh）。Colab では Drive のフォルダ')
@@ -326,9 +586,9 @@ def main():
         OUT = a.out
         hi.OUT_DIR = a.out          # train_single_cl と pre のモデル・ログもここに出す
         os.makedirs(a.out, exist_ok=True)
-    if a.cmd in ('pre', 'sweep'):
+    if a.cmd in ('pre', 'sweep', 'iv'):
         hi.set_device(a.device)     # ft は train_single_cl の main が --device で切り替える
-    {'check': lambda: check(a), 'sweep': lambda: sweep(a), 'ft': lambda: ft(a, rest), 'pre': lambda: pre(a)}[a.cmd]()
+    {'check': lambda: check(a), 'sweep': lambda: sweep(a), 'ft': lambda: ft(a, rest), 'pre': lambda: pre(a), 'iv': lambda: iv(a)}[a.cmd]()
 
 
 if __name__ == '__main__':
