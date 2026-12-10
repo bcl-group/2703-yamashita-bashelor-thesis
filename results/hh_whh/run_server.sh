@@ -14,6 +14,8 @@ grep -v '^#' "$JOBS" | grep . | xargs -P "${1:-2}" -I{} bash -c 'args="{}"; tag=
 for t in $(grep -v '^#' "$JOBS" | grep . | sed -E 's/.*--tag ([^ ]+).*/\1/'); do
     git add -f results/hh_whh/logs/$t.log results/hh_improve/$t.pt results/hh_improve/$t.json 2>/dev/null
     [ -d results/hh_whh/iv/$t ] && git add results/hh_whh/iv/$t
+    # 全部の変数を戻す型．応答の数値 responses_*.npz は大きいのでサーバに残す（重みから作り直せる）
+    [ -d results/hh_whh/state/$t ] && git add results/hh_whh/state/$t ':!*.npz'
 done
 git add results/hh_whh/*.json 2>/dev/null
 git commit -q -m "RNN 1 個（hh_mlp_whh.py）の学習 $(basename $JOBS .txt)（学内サーバ GPU、自動で commit）"

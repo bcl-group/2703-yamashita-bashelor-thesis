@@ -859,8 +859,15 @@ def train_single_cl(a):
         net = Net(**d['cfg'])
         net.load_state_dict(d['state'])
     net = net.float()
+    gsc = net.os_[1:].clone()       # ゲートの損失の重み（1/σ_Δg）。--no-std でも変えない
+    if a.no_std:
+        # 入出力を物理単位のまま NN に通す（平均 0，標準偏差 1 にする）
+        assert st and not a.phys and a.iters == 0 and not a.init, '--no-std は --state で，事前学習 + DAgger だけのとき'
+        with torch.no_grad():
+            net.im.zero_(); net.is_.fill_(1.0); net.om.zero_(); net.os_.fill_(1.0)
     opt = torch.optim.Adam(net.parameters(), lr=a.lr)
     log = {'args': vars(a), 'loss': [], 'eval': []}
+    part_sum = []                   # 事前学習の損失（ΔV の項，ゲートの項）。500 回ごとに平均して log['loss_parts'] に残す
     path = os.path.join(OUT_DIR, a.tag + '.pt')
     best = (-1, -1.0, 0)
     t0 = time.time()
@@ -873,6 +880,14 @@ def train_single_cl(a):
         net.double()
         r = hb.score(lambda I_: runner(net, I_, a.rest_ms), '{} it {} val'.format(a.tag, it), val=True)
         net.float()
+        if a.kept:
+            # ランプと正弦波を除いた検証 17 本で選ぶ（12/10 の決定）
+            k = [x for x in r['rows'] if 'ramp' not in x['name'] and not x['name'].replace('v ', '', 1).startswith('sin ')]
+            r = {'n100': sum(x['match'] == 1.0 for x in k), 'mean': float(np.mean([x['match'] for x in k])),
+                 'gamma': float(np.mean([x['gamma'] for x in k]))}
+            print('  ランプ・sin を除く検証: {}/{}  平均 {:.3f}  Γ {:.3f}'.format(r['n100'], len(k), r['mean'], r['gamma']),
+                  flush=True)
+            log.setdefault('eval17', []).append({'it': it, **r})
         log['eval'].append((it, r['n100'], r['mean']))
         if (r['n100'], r['mean']) > best[:2]:
             best = (r['n100'], r['mean'], it)
@@ -931,14 +946,19 @@ def train_single_cl(a):
                     if a.pre_rel > 0:
                         # ΔV は増分の大きさで割った相対誤差（下限 pre_rel mV）の Huber。静止付近の小さな ΔV も同じ重みで合わせる
                         e0 = (y[:, 0] - yt[:, 0]) / yt[:, 0].abs().clamp(min=a.pre_rel)
-                        ploss = nn.functional.huber_loss(e0, torch.zeros_like(e0), delta=1.0) \
-                            + (((y[:, 1:] - yt[:, 1:]) / net.os_[1:]) ** 2).mean()
+                        l_v = nn.functional.huber_loss(e0, torch.zeros_like(e0), delta=1.0)
+                        l_g = (((y[:, 1:] - yt[:, 1:]) / gsc) ** 2).mean()
+                        ploss = l_v + l_g
+                        part_sum.append(torch.stack((l_v, l_g)).detach())
                     else:
                         ploss = (((y - yt) / net.os_) ** 2).mean()
                 popt.zero_grad()
                 ploss.backward()
                 popt.step()
                 if pi % 500 == 0:
+                    if part_sum:
+                        log.setdefault('loss_parts', []).append((pi, *torch.stack(part_sum).mean(0).tolist()))
+                        part_sum.clear()
                     print('pre {:5d} loss {:.3e}  ({:.0f} s)'.format(pi, ploss.item(), time.time() - t0), flush=True)
         evaluate(pi)
     for it in range(a.iters):
@@ -1313,7 +1333,9 @@ def main():
     pl.add_argument('--hard', type=int, default=0, help='苦手な電流（長い一定・ゆっくりしたランプ・閾値付近）の本数')
     pl.add_argument('--hard-ms', type=float, default=3000.0, help='苦手な電流 1 本の長さ [ms]')
     pl.add_argument('--hard-stride', type=int, default=10, help='苦手な電流の状態を何ステップごとに取るか')
-    pl.add_argument('--hard-set', default='v1', choices=['v1', 'v2'],
+    pl.add_argument('--no-std', action='store_true', help='入出力の標準化をしない（--state の事前学習 + DAgger だけ）')
+    pl.add_argument('--kept', action='store_true', help='モデル選びを，ランプと正弦波を除いた検証 17 本でする')
+    pl.add_argument('--hard-set', default='v1', choices=['v1', 'v2', 'v3'],
                     help='苦手な電流の作り方。v1: 一定・ランプ・閾値付近の OU（第8ラウンドまで）、v2: 静止からの一定・0 からのランプ・正弦波を重点的に')
     pl.add_argument('--hard-frac', type=float, default=0.0, help='事前学習のバッチのうち苦手な電流の状態から取る割合（0 なら全体から一様）')
     pl.add_argument('--x32', action='store_true', help='事前学習の状態を float32 で持つ（メモリ半分。正解はミニバッチごとに float64 で式から計算）')

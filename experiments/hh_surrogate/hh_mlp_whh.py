@@ -153,13 +153,13 @@ def ft(a, rest):
     hi.main()
 
 
-def new_net(cell, H=128, layers=2):
+def new_net(cell, H=128, layers=2, act='silu'):
     """0 から学習する NetR。標準化は train_single_cl と同じく教師の軌道 32 本 × 200 ms から決める。"""
     rng = np.random.default_rng(12345)
     I0 = hi.gen_current(32, 20000, rng)
     V0, G0 = hi.hh_sim(I0)
     X0 = torch.cat([V0[:, :-1, None], G0[:, :-1], I0[..., None]], -1)
-    net = NetR(5, H, layers, 4, cell=cell)
+    net = NetR(5, H, layers, 4, cell=cell, act=act)
     net.set_scalers(X0.reshape(-1, 5).float(), hi.exact_step(X0).reshape(-1, 4).float())
     return net
 
@@ -185,7 +185,7 @@ def pre(a):
         net = from_mlp(src=src, eps=a.eps0, seed=a.seed) if a.cell == 'mlpr' else hi.load_net(src)
         net = net.float()
     else:
-        net = new_net(a.cell, a.H, a.layers)
+        net = new_net(a.cell, a.H, a.layers, a.act)
     # ゲートの損失の重み（1/σ_Δg）。--no-std でも損失の重みは変えず，モデルの入出力の標準化だけを外す
     gsc = net.os_[1:].clone().float()
     if a.no_std:
@@ -210,6 +210,8 @@ def pre(a):
         net.double()
         r = hi.hb.score(lambda I_: hi.run_state(net, I_), '{} it {} val'.format(a.tag, it), val=True)
         net.float()
+        if a.kept:
+            r = score17(r)
         row = {'it': it, 'n100': r['n100'], 'mean': r['mean'], 'gamma': r['gamma']}
         if net.cfg['cell'] == 'mlpr':
             row.update(norms(net))
@@ -223,6 +225,7 @@ def pre(a):
     Nh = int(a.hard_ms / hi.DT)
     nb_h = int(round(a.batch * a.hard_frac)) if a.hard > 0 else 0   # 1 バッチのうち苦手な電流から取る窓の本数
     ar = torch.arange(a.L, device=hi.DEV)[None, :]
+    part_sum = []                            # 損失の内訳（ΔV，ゲート）。500 回ごとに平均して残す
 
     def windows(X_, n_, N_):
         # 在庫 X_ (本数, N_, 5) から長さ L の窓を n_ 本、ランダムな位置で切り出す -> (n_, L, 5)
@@ -230,8 +233,23 @@ def pre(a):
         s_ = torch.from_numpy(rng.integers(0, N_ - a.L, size=n_)).to(hi.DEV)
         return X_[b_[:, None], s_[:, None] + ar].clone()
 
+    Xd = []                                  # DAgger の在庫: (本数, Nd, 5) float32 のリスト
+    Nd = int(a.dagger_ms / hi.DT)
+
+    def dagger_round(it):
+        # 今のモデルを，出力を状態に戻して回し，通った状態の系列を在庫に足す．正解は学習のたびに exact_step で計算する
+        nh = a.dagger_n // 2
+        I_ = torch.cat([hi.gen_current(a.dagger_n - nh, Nd, rng), hi.gen_hard_set(nh, Nd, rng, a.hard_set)])
+        Xd.append(hi.rollout_states(net, I_, 1).reshape(a.dagger_n, Nd, 5).float())
+        while sum(x.shape[0] for x in Xd) > a.dagger_cap:                        # 古いものから捨てる
+            Xd.pop(0)
+        print('  DAgger it {}: {} 本を追加（在庫 {} 本）  ({:.0f} s)'.format(
+            it, a.dagger_n, sum(x.shape[0] for x in Xd), time.time() - t0), flush=True)
+
     evaluate(0)
     for it in range(a.iters):
+        if a.dagger_every > 0 and it >= a.dagger_start and it % a.dagger_every == 0:
+            dagger_round(it)
         if it % a.bank_every == 0:
             bI = hi.gen_current(a.bank, N, rng)
             bV, bG = hi.hh_sim(bI)
@@ -245,9 +263,15 @@ def pre(a):
                 del hV, hG
         for gr in opt.param_groups:
             gr['lr'] = hi.lr_at(it, a.iters, a.lr)
-        x = windows(X, a.batch - nb_h, N)                                       # (batch, L, 5)
-        if nb_h > 0:
-            x = torch.cat([x, windows(Xh, nb_h, Nh)])
+        nb_d = int(round(a.batch * a.dagger_frac)) if Xd else 0                 # DAgger の在庫から取る窓の本数
+        nb_hh = int(round((a.batch - nb_d) * a.hard_frac)) if a.hard > 0 else 0  # 残りのうち苦手な電流から
+        x = windows(X, a.batch - nb_d - nb_hh, N)                               # (batch, L, 5)
+        if nb_hh > 0:
+            x = torch.cat([x, windows(Xh, nb_hh, Nh)])
+        if nb_d > 0:
+            # 在庫の各回から，本数に比例して取る（在庫を 1 つのテンソルにつなぐとメモリが 2 倍要るので，回を選んでから窓を切る）
+            c_ = np.bincount(rng.integers(0, len(Xd), size=nb_d), minlength=len(Xd))
+            x = torch.cat([x] + [windows(xd, int(c), Nd).double() for xd, c in zip(Xd, c_) if c > 0])
         mask = (torch.rand(a.batch, 1, 1, dtype=x.dtype) < 0.5).to(x.dtype)
         off_v = a.sv * torch.randn(a.batch, 1, 1, dtype=x.dtype)
         off_g = a.sg * torch.randn(a.batch, 1, 3, dtype=x.dtype)
@@ -263,8 +287,10 @@ def pre(a):
         y = torch.stack(ys, 1)[:, a.burn:]
         t_ = yt[:, a.burn:]
         e0 = (y[..., 0] - t_[..., 0]) / t_[..., 0].abs().clamp(min=a.rel)
-        loss = nn.functional.huber_loss(e0, torch.zeros_like(e0), delta=1.0) \
-            + (((y[..., 1:] - t_[..., 1:]) / gsc) ** 2).mean()
+        l_v = nn.functional.huber_loss(e0, torch.zeros_like(e0), delta=1.0)
+        l_g = (((y[..., 1:] - t_[..., 1:]) / gsc) ** 2).mean()
+        loss = l_v + l_g
+        part_sum.append(torch.stack((l_v, l_g)).detach())
         if a.whh_pen > 0 and net.cfg['cell'] == 'mlpr':
             loss = loss + a.whh_pen * net.whh().pow(2).sum()
         opt.zero_grad()
@@ -273,6 +299,8 @@ def pre(a):
         opt.step()
         log['loss'].append(loss.item())
         if (it + 1) % 500 == 0:
+            log.setdefault('loss_parts', []).append((it + 1, *torch.stack(part_sum).mean(0).tolist()))
+            part_sum.clear()
             extra = '  ||W_hh||_F {:.4f}'.format(norms(net)['fro']) if net.cfg['cell'] == 'mlpr' else ''
             print('it {:6d} loss {:.3e}{}  ({:.0f} s)'.format(it + 1, np.mean(log['loss'][-500:]), extra,
                                                               time.time() - t0), flush=True)
@@ -287,6 +315,154 @@ def pre(a):
     log['sec'] = time.time() - t0
     json.dump(log, open(os.path.join(hi.OUT_DIR, a.tag + '.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, indent=0)
+    if a.kept:
+        print_test17(a.tag, log['test'])
+        state_outputs(net, a.tag, log['loss_parts'], log['eval'], 'RNN 1 個' if net.cfg['cell'] == 'mlpr' else 'MLP 1 個')
+
+
+def score17(r):
+    # 採点の結果 r（hh_bench.score）から，ランプと正弦波を除いた検証 17 本（テストなら 21 本）の集計を作る
+    k = [x for x in r['rows'] if _kept(x['name'])]
+    r = {'n': len(k), 'n100': int(sum(x['match'] == 1.0 for x in k)), 'mean': float(np.mean([x['match'] for x in k])),
+         'gamma': float(np.mean([x['gamma'] for x in k]))}
+    print('  ランプ・sin を除く: {n100}/{n}  平均 {mean:.3f}  Γ {gamma:.3f}'.format(**r), flush=True)
+    return r
+
+
+def print_test17(tag, r):
+    k = [x for x in r['rows'] if _kept(x['name'])]
+    print('[{} (best) test] ランプ・sin を除く 100%: {}/{}  平均 {:.3f}  Γ {:.3f}'.format(
+        tag, sum(x['match'] == 1.0 for x in k), len(k), np.mean([x['match'] for x in k]),
+        np.mean([x['gamma'] for x in k])), flush=True)
+
+
+def mlp1(argv):
+    """
+    MLP 1 個（全部の変数を戻す）の学習．hh_improve.py の single_cl --state --cell mlp をそのまま呼び，
+    終わったら検証・テストの応答と損失の図を残す（12/11）．argv: single_cl に渡す引数（--kept を付けること）
+    """
+    tag = argv[argv.index('--tag') + 1]
+    sys.argv = ['hh_improve.py', 'single_cl'] + argv
+    hi.main()
+    log = json.load(open(os.path.join(hi.OUT_DIR, tag + '.json'), encoding='utf-8'))
+    print_test17(tag, log['test'])
+    net = hi.load_net(os.path.join(hi.OUT_DIR, tag + '.pt'))
+    state_outputs(net, tag, log['loss_parts'], log['eval17'], 'MLP 1 個')
+
+
+def run_state_rec(net, I_np, rest_ms=20.0):
+    # hh_improve.run_state と同じ計算で，ゲートも返す．V: (B, N-1)，G: (B, N-1, 3)（k+1 ステップ目の値）
+    B, N = I_np.shape
+    I = torch.from_numpy(I_np).to(hi.DEV)
+    hs = net.zeros(B, torch.float64)
+    V = torch.full((B,), hi.H_.V_REST, dtype=torch.float64)
+    g = torch.tensor(hi.H_.steady_state_gates(hi.H_.V_REST), dtype=torch.float64).repeat(B, 1)
+    out = torch.empty(B, N - 1, 4, dtype=torch.float32)
+    with torch.no_grad():
+        for _ in range(int(rest_ms / hi.DT)):
+            _, hs, _ = hi.state_step(net, torch.cat([V[:, None], g, torch.zeros(B, 1, dtype=torch.float64)], 1), hs)
+        for k in range(N - 1):
+            y, hs, _ = hi.state_step(net, torch.cat([V[:, None], g, I[:, k, None]], 1), hs)
+            V = hi.ct.clamp(V + y[:, 0], -100.0, 60.0, 'V')
+            g = hi.ct.clamp(g + y[:, 1:], 0.0, 1.0, 'gate')
+            out[:, k, 0] = V
+            out[:, k, 1:] = g
+    out = out.cpu().numpy()
+    return out[..., 0], out[..., 1:]
+
+
+def state_outputs(net, tag, loss_parts, evals, label):
+    """
+    入力 [V, m, h, n, I]・出力 [ΔV, Δm, Δh, Δn] の型の結果を数値と図で残す（results/hh_whh/state/<tag>/）
+      loss.csv，loss.png     : 損失（ΔV の相対誤差，ゲート，合計．500 回ごとの平均）と，検証（ランプ・sin を除く 17 本）の推移
+      val_history.csv
+      responses_<set>.npz    : 検証 32 本・テスト 26 本の I，V，ゲート（HH と予測．電流をつないだ配列と区切り offsets）
+      score_<set>.json       : 採点（電流ごとのゲートの RMSE も）
+      figs/<set>/<番号>_<名前>_{V,gates}.png : 黒 = HH，橙 = 予測．縦軸は全電流で共通（experiments/mlp3/outputs.py と同じ）
+    α β は出さない型なので，α β の図はない
+    loss_parts: [(回数, ΔV の項, ゲートの項)]，evals: [{'it', 'n100', 'mean', 'gamma'}]
+    """
+    import csv
+    import re
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    plt.rcParams['font.family'] = ['Yu Gothic', 'Meiryo', 'MS Gothic', 'Noto Sans CJK JP', 'IPAexGothic', 'DejaVu Sans']
+    V_LIM, I_LIM = (-90.0, 75.0), (-10.0, 45.0)
+    run_dir = os.path.join(OUT, 'state', tag)
+    os.makedirs(run_dir, exist_ok=True)
+    L = np.array(loss_parts, dtype=float).reshape(-1, 3)
+    with open(os.path.join(run_dir, 'loss.csv'), 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['it', 'loss_dV', 'loss_gate', 'loss_total'])
+        w.writerows([*r, r[1] + r[2]] for r in L.tolist())
+    with open(os.path.join(run_dir, 'val_history.csv'), 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['it', 'n100_17', 'mean_match_17', 'gamma_17'])
+        w.writerows([e['it'], e['n100'], e['mean'], e['gamma']] for e in evals)
+    fig, ax = plt.subplots(2, 1, figsize=(8, 6), sharex=True, constrained_layout=True)
+    if len(L):
+        ax[0].semilogy(L[:, 0], L[:, 1], label='ΔV の相対誤差（Huber）')
+        ax[0].semilogy(L[:, 0], L[:, 2], label='ゲート（Δm, Δh, Δn）')
+        ax[0].semilogy(L[:, 0], L[:, 1] + L[:, 2], 'k', lw=1, label='合計')
+    ax[0].set_ylabel('学習の損失')
+    ax[0].legend(fontsize=8)
+    ax[1].plot([e['it'] for e in evals], [e['gamma'] for e in evals], 'o-', label='検証 17 本の平均 Γ')
+    ax[1].plot([e['it'] for e in evals], [e['mean'] for e in evals], 's--', label='検証 17 本の平均一致率')
+    ax[1].set_ylim(0.0, 1.05)
+    ax[1].set_xlabel('学習の回数')
+    ax[1].legend(fontsize=8, loc='lower right')
+    fig.savefig(os.path.join(run_dir, 'loss.png'), dpi=120)
+    plt.close(fig)
+    net = net.double()
+    for set_name, val in (('val', True), ('test', False)):
+        names, I, Vt, lens = hi.hb.reference(val)
+        Vp, Gp = run_state_rec(net, I)
+        res = hi.hb.score(lambda _: Vp, None, val=val)
+        Gt = hi.hh_sim(torch.from_numpy(I).to(hi.DEV))[1][:, 1:I.shape[1]].float().cpu().numpy()     # (B, N-1, 3)
+        n_ = [len(v) for v in Vt]                                                # 各電流の点数（= lens - 1）
+        cut = lambda x: np.concatenate([x[i, :n_[i]] for i in range(len(names))]).astype(np.float32)
+        np.savez_compressed(os.path.join(run_dir, 'responses_{}.npz'.format(set_name)), names=np.array(names),
+                            offsets=np.concatenate([[0], np.cumsum(n_)]), dt=hi.DT, I=cut(I), V_true=np.concatenate(Vt).astype(np.float32),
+                            V_pred=cut(Vp), g_true=cut(Gt), g_pred=cut(Gp))
+        out = os.path.join(run_dir, 'figs', set_name)
+        os.makedirs(out, exist_ok=True)
+        for i, (name, row) in enumerate(zip(names, res['rows'])):
+            n = n_[i]
+            row['rmse_gate'] = np.sqrt(np.mean((Gp[i, :n] - Gt[i, :n]) ** 2, 0)).tolist()
+            st = max(1, -(-n // 200_000))
+            t = (np.arange(n)[::st] + 1) * hi.DT
+            base = os.path.join(out, '{:02d}_{}'.format(i, re.sub(r'[^0-9A-Za-z.+\-]+', '_', name).strip('_')))
+            title = '{}（スパイク 正解 {} / 予測 {}、一致率 {:.2f}、Γ {:.3f}）'.format(name, *row['spikes'], row['match'], row['gamma'])
+            fig, ax = plt.subplots(2, 1, figsize=(10, 4.5), sharex=True, height_ratios=[1, 2.5], constrained_layout=True)
+            ax[0].plot(t, I[i, :n][::st], 'k', lw=0.8)
+            ax[0].set_ylim(*I_LIM)
+            ax[0].set_ylabel('I [µA/cm²]')
+            ax[1].plot(t, Vt[i][::st], color='black', lw=0.8, label='HH')
+            ax[1].plot(t, Vp[i, :n][::st], color='#eb6834', lw=0.8, ls='--', label=label)
+            ax[1].set_ylim(*V_LIM)
+            ax[1].set_ylabel('V [mV]')
+            ax[1].set_xlabel('時刻 [ms]')
+            ax[1].legend(fontsize=8, loc='upper right')
+            ax[1].text(0.01, 0.03, 'RMSE {:.2f} mV'.format(row['rmse']), transform=ax[1].transAxes, fontsize=8)
+            ax[0].set_title(title, fontsize=9)
+            fig.savefig(base + '_V.png', dpi=110)
+            plt.close(fig)
+            fig, ax = plt.subplots(3, 1, figsize=(10, 5.5), sharex=True, constrained_layout=True)
+            for j, gname in enumerate('mhn'):
+                ax[j].plot(t, Gt[i, :n, j][::st], color='black', lw=0.8, label='HH')
+                ax[j].plot(t, Gp[i, :n, j][::st], color='#eb6834', lw=0.8, ls='--', label=label)
+                ax[j].set_ylim(-0.05, 1.05)
+                ax[j].set_yticks([0, 0.5, 1])
+                ax[j].set_ylabel(gname)
+                ax[j].text(0.01, 0.82, 'RMSE {:.4f}'.format(row['rmse_gate'][j]), transform=ax[j].transAxes, fontsize=8)
+            ax[0].legend(fontsize=8, loc='upper right')
+            ax[0].set_title(title, fontsize=9)
+            ax[-1].set_xlabel('時刻 [ms]')
+            fig.savefig(base + '_gates.png', dpi=110)
+            plt.close(fig)
+        json.dump(res, open(os.path.join(run_dir, 'score_{}.json'.format(set_name)), 'w', encoding='utf-8'),
+                  ensure_ascii=False, indent=0)
 
 
 def _kept(name):
@@ -640,21 +816,26 @@ def iv_outputs(net, a, log):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == 'mlp1':
+        return mlp1(sys.argv[2:])          # MLP 1 個．引数は hh_improve.py single_cl のもの
     ap = argparse.ArgumentParser()
     ap.add_argument('cmd', choices=['check', 'sweep', 'ft', 'pre', 'iv'])
     # iv（入力 I だけ・出力 ΔV だけ）
-    ap.add_argument('--act', default='silu', choices=['silu', 'relu'], help='iv の活性化関数')
+    ap.add_argument('--act', default='silu', choices=['silu', 'relu'], help='iv と pre（--init scratch）の活性化関数')
+    ap.add_argument('--kept', action='store_true',
+                    help='pre: モデル選びをランプと正弦波を除いた検証 17 本でし，応答と損失の図を results/hh_whh/state/ に残す')
+    ap.add_argument('--dagger-ms', type=float, default=500.0, help='pre の DAgger で回す電流の長さ [ms]')
     ap.add_argument('--seg', type=int, default=200, help='iv: 1 回の更新で流すステップ数（truncated BPTT の区切り）')
     ap.add_argument('--v-lam', type=float, default=0.1, help='iv: 累積した V の誤差の重み')
     ap.add_argument('--vs', type=float, default=1.0, help='iv: V の誤差の尺度 [mV]')
     ap.add_argument('--whh-init', default='rand', choices=['rand', 'eye'], help='iv: W_hh の初期値 eps0 R か eps0 I')
     ap.add_argument('--io', default='iv', choices=['iv', 'vi'],
                     help='iv: 入力 I・出力 ΔV（V を戻さない）．vi: 入力 V・I・出力 ΔV（V を NN に戻す．DAgger を使える）')
-    ap.add_argument('--dagger-every', type=int, default=0, help='vi: DAgger の在庫を足す間隔（0 なら教師強制だけ）')
-    ap.add_argument('--dagger-start', type=int, default=5000, help='vi: DAgger を始める学習の回数')
-    ap.add_argument('--dagger-n', type=int, default=256, help='vi: 1 回の DAgger で足す軌道の本数')
-    ap.add_argument('--dagger-cap', type=int, default=1024, help='vi: DAgger の在庫の上限（本）')
-    ap.add_argument('--dagger-frac', type=float, default=0.5, help='vi: 1 バッチのうち DAgger の在庫から取る割合')
+    ap.add_argument('--dagger-every', type=int, default=0, help='vi・pre: DAgger の在庫を足す間隔（0 なら教師強制だけ）')
+    ap.add_argument('--dagger-start', type=int, default=5000, help='vi・pre: DAgger を始める学習の回数')
+    ap.add_argument('--dagger-n', type=int, default=256, help='vi・pre: 1 回の DAgger で足す軌道の本数')
+    ap.add_argument('--dagger-cap', type=int, default=1024, help='vi・pre: DAgger の在庫の上限（本）')
+    ap.add_argument('--dagger-frac', type=float, default=0.5, help='vi・pre: 1 バッチのうち DAgger の在庫から取る割合')
     # pre（系列版の摂動事前学習）
     ap.add_argument('--init', default='mm_rel', choices=['mm_rel', 'scratch'])
     ap.add_argument('--cell', default='mlpr', choices=['mlpr', 'mlp'])
