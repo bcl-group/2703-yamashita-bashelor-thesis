@@ -142,3 +142,90 @@ class MLP3(nn.Module):
         for b, d in zip(net.blocks, ds):
             b.load_state_dict(d['state'])
         return net.to(dtype)
+
+
+class Elman23(nn.Module):
+    """11 次元の入力からゲートと膜電位の増分を返す．"""
+
+    set_scalers = Block.set_scalers
+
+    def __init__(self, H, eps0):
+        super().__init__()
+        self.inp = nn.Linear(11, H)
+        self.rec = nn.Linear(H, H, bias=False)
+        self.hidden = nn.Linear(H, H)
+        self.out = nn.Linear(H, 4)
+        nn.init.normal_(self.rec.weight, std=eps0 / H ** 0.5)
+        for name, value in [('im', torch.zeros(11)), ('is_', torch.ones(11)),
+                            ('om', torch.zeros(4)), ('os_', torch.ones(4))]:
+            self.register_buffer(name, value)
+
+    def expand(self, x):
+        return x
+
+    def forward(self, x, z):
+        # x は (区間長，バッチ数，11)．z は (バッチ数，H)．
+        projected = self.inp((x - self.im) / self.is_)
+        states = []
+        for u in projected.unbind(0):
+            z = (u + self.rec(z)).relu()
+            states.append(z)
+        y = self.out(self.hidden(torch.stack(states)).relu())
+        return y * self.os_ + self.om, z
+
+    def step(self, x, z):
+        z = (self.inp((x - self.im) / self.is_) + self.rec(z)).relu()
+        y = self.out(self.hidden(z).relu())
+        return y * self.os_ + self.om, z
+
+
+class B23RNN(nn.Module):
+    """ブロック 1 の速度定数と再帰ブロックの増分で HH の状態を更新する．"""
+
+    def __init__(self, H=128, eps0=0.5):
+        super().__init__()
+        self.b1 = Block(1, H, 2, 6, act='relu')
+        self.b23 = Elman23(H, eps0)
+
+    def initial_hidden(self, batch):
+        return self.b23.rec.weight.new_zeros(batch, self.b23.rec.in_features)
+
+    @torch.no_grad()
+    def _rollout(self, I, steps, record, v_lo):
+        weight = self.b23.inp.weight
+        # 状態の保持と増分の加算には float32 以上を使う．
+        dtype = torch.float64 if weight.dtype == torch.float64 else torch.float32
+        I = torch.as_tensor(I, device=weight.device, dtype=dtype)
+        batch = I.shape[0]
+        V, g = (x.to(weight.device) for x in hh.rest_state(batch, dtype))
+        z = self.initial_hidden(batch)
+        Vs = V.new_empty(batch, steps + 1)
+        Vs[:, 0] = V
+        if record:
+            Gs = g.new_empty(batch, steps + 1, 3)
+            Gs[:, 0] = g
+            ABs = g.new_empty(batch, steps, 6)
+        for k in range(steps):
+            ab = self.b1(V[:, None].to(weight.dtype)).clamp_min(0)
+            x = torch.cat((ab, g, V[:, None], I[:, k, None]), dim=-1).to(weight.dtype)
+            y, z = self.b23.step(x, z)
+            y = y.to(dtype)
+            V = (V + y[:, 3]).clamp(v_lo, V_HI)
+            g = (g + y[:, :3]).clamp(0, 1)
+            Vs[:, k + 1] = V
+            if record:
+                Gs[:, k + 1], ABs[:, k] = g, ab
+        if record:
+            return dict(V=Vs, g=Gs, ab=ABs)
+        return Vs
+
+    def run(self, I, v_lo=V_LO_TRAIN, record=False):
+        traces = self._rollout(I, I.shape[1] - 1, record, v_lo)
+        if record:
+            return {key: value.cpu().numpy() for key, value in traces.items()}
+        return traces[:, 1:].cpu().numpy()
+
+    def visited_states(self, I):
+        traces = self._rollout(I, I.shape[1], True, V_LO_TRAIN)
+        return torch.cat((traces['V'][:, :-1, None], traces['g'][:, :-1],
+                          I.to(traces['V'])[..., None]), dim=-1)

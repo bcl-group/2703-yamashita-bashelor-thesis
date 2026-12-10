@@ -19,6 +19,8 @@ P=${2:-4}
 # 3 つ目の引数は train.py に足す引数（例: "--eval-only" = 学習済みの重みで採点・図・metrics.json だけ作り直す）。
 # 指定したときは学習のログを消さないよう、logs/<tag>.log に追記する
 export EXTRA="${3:-}"
+# 学習のスクリプト．既定は train.py（MLP 3 個）．ブロック 2・3 の RNN は TRAIN=experiments/mlp3/train_b23rnn.py
+export TRAIN="${TRAIN:-experiments/mlp3/train.py}"
 mkdir -p results/mlp3/logs
 export PYTHONUNBUFFERED=1
 echo "start $(date '+%F %T')  $JOBS（$P 本ずつ並列）"
@@ -28,9 +30,9 @@ grep -v '^#' "$JOBS" | grep . | xargs -P "$P" -I{} bash -c '
     args="{}"
     tag=$(echo $args | sed -E "s/.*--tag ([^ ]+).*/\1/")
     if [ -n "$EXTRA" ]; then
-        uv run python -u -X utf8 experiments/mlp3/train.py $args --device cuda $EXTRA >> results/mlp3/logs/$tag.log 2>&1
+        uv run python -u -X utf8 "$TRAIN" $args --device cuda $EXTRA >> results/mlp3/logs/$tag.log 2>&1
     else
-        uv run python -u -X utf8 experiments/mlp3/train.py $args --device cuda > results/mlp3/logs/$tag.log 2>&1
+        uv run python -u -X utf8 "$TRAIN" $args --device cuda > results/mlp3/logs/$tag.log 2>&1
     fi
     echo "done $tag: $(grep "(best) test" results/mlp3/logs/$tag.log | tail -1 | sed -E "s/不一致.*//")"'
 
@@ -40,11 +42,12 @@ for t in $tags; do
         done_dirs+=("results/mlp3/$t" "results/mlp3/logs/$t.log")
     else
         echo "FAILED $t（results/mlp3/logs/$t.log を見る）"
+        [ -f "results/mlp3/logs/$t.log" ] && done_dirs+=("results/mlp3/logs/$t.log")   # 止まったジョブのログも残す
     fi
 done
 if [ ${#done_dirs[@]} -gt 0 ]; then
     git add "${done_dirs[@]}"
-    git commit -m "MLP 3 個の学習 $(basename "$JOBS" .txt)${EXTRA:+（$EXTRA）}（学内サーバ、自動で commit）"
+    git commit -m "$([ "$TRAIN" = experiments/mlp3/train.py ] && echo 'MLP 3 個' || echo 'MLP＋RNN（ブロック 2・3 を RNN）')の学習 $(basename "$JOBS" .txt)${EXTRA:+（$EXTRA）}（学内サーバ、自動で commit）"
     git pull --rebase origin main && git push origin main
 fi
 echo "all done $(date '+%F %T')"

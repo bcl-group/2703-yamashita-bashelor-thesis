@@ -52,7 +52,8 @@ def _safe(name):
 
 # ---------------- 損失 ----------------
 
-def save_loss(run_dir, loss_rows, val_rows, dagger_its):
+def save_loss(run_dir, loss_rows, val_rows, dagger_its, *,
+              labels=('ブロック 1（αβ）', 'ブロック 2（Δm, Δh, Δn）', 'ブロック 3（ΔV）')):
     """
     loss_rows: [(it, lr, loss_b1, loss_b2, loss_b3, loss_cl)]（数百回ごとの平均。loss_cl は閉ループの損失 × cl_lam、使わないときは 0）
     val_rows : [(it, n100, mean, gamma)]（検証 32 本の採点）
@@ -69,7 +70,7 @@ def save_loss(run_dir, loss_rows, val_rows, dagger_its):
     fig, ax = plt.subplots(2, 1, figsize=(8, 6), sharex=True, constrained_layout=True)
     if loss_rows:
         L = np.array(loss_rows, dtype=float)
-        for j, lab in enumerate(['ブロック 1（αβ）', 'ブロック 2（Δm, Δh, Δn）', 'ブロック 3（ΔV）']):
+        for j, lab in enumerate(labels):
             ax[0].semilogy(L[:, 0], L[:, 2 + j], label=lab)
         if L.shape[1] > 5 and (L[:, 5] > 0).any():
             ax[0].semilogy(L[:, 0], np.where(L[:, 5] > 0, L[:, 5], np.nan), label='閉ループ（× cl_lam）')
@@ -111,7 +112,7 @@ def read_responses(path, ref):
     return out
 
 
-def save_responses(run_dir, model, ref, v_lo, label=None):
+def save_responses(run_dir, model, ref, v_lo, label=None, *, prediction_label='MLP 3 個'):
     """
     model を ref の全電流で閉ループに回し、V・ゲート・速度定数の応答を保存して採点する。
     Returns: eval_sets.score の結果（rows に電流ごとのゲート・速度定数の RMSE も足す）
@@ -130,11 +131,11 @@ def save_responses(run_dir, model, ref, v_lo, label=None):
         row['rmse_rate'] = np.sqrt(np.mean((r['ab_pred'] - r['ab_true']) ** 2, 0)).tolist()     # α_m, β_m, ...
     with open(os.path.join(run_dir, f'score_{ref.name}.json'), 'w', encoding='utf-8') as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
-    plot_responses(run_dir, ref.name, resp, res['rows'])
+    plot_responses(run_dir, ref.name, resp, res['rows'], prediction_label=prediction_label)
     return res
 
 
-def plot_responses(run_dir, set_name, resp, rows):
+def plot_responses(run_dir, set_name, resp, rows, *, prediction_label='MLP 3 個'):
     """
     電流ごとに 3 枚: <番号>_<名前>_V.png（入力電流と膜電位）、_gates.png（m, h, n）、_rates.png（α, β。行が m, h, n、列が α, β）
     黒が HH の正解、橙が MLP 3 個の予測
@@ -158,7 +159,7 @@ def plot_responses(run_dir, set_name, resp, rows):
         ax[0].set_ylim(*i_lim)
         ax[0].set_ylabel('I [µA/cm²]')
         ax[1].plot(t, r['V_true'][::s], color=C_TRUE, lw=0.8, label='HH')
-        ax[1].plot(t, r['V_pred'][::s], color=C_PRED, lw=0.8, ls='--', label='MLP 3 個')
+        ax[1].plot(t, r['V_pred'][::s], color=C_PRED, lw=0.8, ls='--', label=prediction_label)
         ax[1].set_ylim(*v_lim)
         ax[1].set_ylabel('V [mV]')
         ax[1].set_xlabel('時刻 [ms]')
@@ -171,7 +172,7 @@ def plot_responses(run_dir, set_name, resp, rows):
         fig, ax = plt.subplots(3, 1, figsize=(10, 5.5), sharex=True, constrained_layout=True)
         for j, g in enumerate('mhn'):
             ax[j].plot(t, r['g_true'][::s, j], color=C_TRUE, lw=0.8, label='HH')
-            ax[j].plot(t, r['g_pred'][::s, j], color=C_PRED, lw=0.8, ls='--', label='MLP 3 個')
+            ax[j].plot(t, r['g_pred'][::s, j], color=C_PRED, lw=0.8, ls='--', label=prediction_label)
             ax[j].set_ylim(-0.05, 1.05)
             ax[j].set_yticks([0, 0.5, 1])
             ax[j].set_ylabel(g)
@@ -187,7 +188,7 @@ def plot_responses(run_dir, set_name, resp, rows):
             for col, ab_name in enumerate('αβ'):
                 c = 2 * j + col
                 ax[j, col].plot(ta, r['ab_true'][::s, c], color=C_TRUE, lw=0.8, label='HH')
-                ax[j, col].plot(ta, r['ab_pred'][::s, c], color=C_PRED, lw=0.8, ls='--', label='MLP 3 個')
+                ax[j, col].plot(ta, r['ab_pred'][::s, c], color=C_PRED, lw=0.8, ls='--', label=prediction_label)
                 ax[j, col].set_ylim(*r_lim[c])
                 ax[j, col].set_ylabel(f'{ab_name}_{g} [1/ms]')
                 ax[j, col].text(0.01, 0.80, 'RMSE {:.2e} 1/ms'.format(row['rmse_rate'][c]),

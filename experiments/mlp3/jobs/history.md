@@ -147,3 +147,9 @@
 - `/tmp/m3_clb8k.txt` を空にした（`_cl` の後に続く `run_server.sh` が 0 本で終わる）．
 - 見張り（`/tmp/kill_watch.out`）が，`_cl` s8・s9 と `_cl_relu` s2〜s9 の `train.py` を始まった直後に止めた．最後の集計で `FAILED` と出たのはこのため．
 - 止めたタグのログ（`results/mlp3/logs/<tag>.log`）も消さずに git に入れる．
+
+## ブロック 2・3 の RNN（12/11）
+
+| ジョブ一覧 | 内容 | 実行状況 |
+|---|---|---|
+| `m3_b23rnn.txt` | ReLU，標準化あり・なしで各 seed 0〜2 | まだ回していない |

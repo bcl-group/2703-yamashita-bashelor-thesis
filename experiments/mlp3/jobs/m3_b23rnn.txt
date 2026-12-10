@@ -1,0 +1,7 @@
+# ReLU，標準化あり・なしを各 3 seed で比較する．
+--tag m3_b23rnn_std_s0 --seed 0 --pre-iters 12000 --dagger 3 --dagger-iters 4000 --batch 128 --seg 32 --win 64
+--tag m3_b23rnn_std_s1 --seed 1 --pre-iters 12000 --dagger 3 --dagger-iters 4000 --batch 128 --seg 32 --win 64
+--tag m3_b23rnn_std_s2 --seed 2 --pre-iters 12000 --dagger 3 --dagger-iters 4000 --batch 128 --seg 32 --win 64
+--tag m3_b23rnn_nostd_s0 --seed 0 --pre-iters 12000 --dagger 3 --dagger-iters 4000 --batch 128 --seg 32 --win 64 --no-std
+--tag m3_b23rnn_nostd_s1 --seed 1 --pre-iters 12000 --dagger 3 --dagger-iters 4000 --batch 128 --seg 32 --win 64 --no-std
+--tag m3_b23rnn_nostd_s2 --seed 2 --pre-iters 12000 --dagger 3 --dagger-iters 4000 --batch 128 --seg 32 --win 64 --no-std

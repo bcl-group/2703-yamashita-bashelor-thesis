@@ -1,0 +1,14 @@
+# RNN 1 個で，入力を V と I・出力を ΔV にした型（hh_mlp_whh.py iv --io vi，12/11）．ゲートは NN に入れず，隠れ状態が持つ
+# 活性化関数 ReLU，128 × 2 層（1 層目だけ再帰），W_hh の初期値 0.5 R（R の成分は N(0, 1/H)），入出力の標準化あり
+# シミュレーションでは V(t+1) = V(t) + ΔV(t) を NN に戻す．V の足し算と保持は float64
+# 学習: 静止状態から 20 ms の I = 0 + 300 ms の電流．通常の電流 256 本 + 苦手な電流（v3，ランプと正弦波なし）256 本，半分ずつ
+#   200 ステップずつ流して更新（truncated BPTT），損失 = ΔV の相対誤差の Huber（下限 0.02 mV）
+#   入力の V は，教師強制なら HH の V．DAgger では今のモデルを戻して回した V で，正解は「HH の V をその V に固定して
+#   ゲートだけ HH の式で進めたとき」の各時刻の ΔV（電圧固定の HH）
+# DAgger: 5000 回目から 2500 回ごとに 256 本を在庫に足す（上限 1024 本，古いものから捨てる），バッチの半分を在庫から取る
+# 対照の vi_relu_tf_s0 は DAgger なし（教師強制だけ）
+# モデルを選ぶのは，ランプと正弦波を除いた検証 17 本
+iv --io vi --tag vi_relu_dg_s0 --seed 0 --act relu --whh-init rand --eps0 0.5 --bank 256 --hard 256 --hard-set v3 --hard-frac 0.5 --ep-ms 300 --batch 64 --seg 200 --lr 1e-3 --iters 30000 --eval-every 5000 --bank-every 5000 --dagger-every 2500 --dagger-start 5000 --dagger-n 256 --dagger-cap 1024 --dagger-frac 0.5 --device cuda
+iv --io vi --tag vi_relu_tf_s0 --seed 0 --act relu --whh-init rand --eps0 0.5 --bank 256 --hard 256 --hard-set v3 --hard-frac 0.5 --ep-ms 300 --batch 64 --seg 200 --lr 1e-3 --iters 30000 --eval-every 5000 --bank-every 5000 --dagger-every 0 --device cuda
+iv --io vi --tag vi_relu_dg_s1 --seed 1 --act relu --whh-init rand --eps0 0.5 --bank 256 --hard 256 --hard-set v3 --hard-frac 0.5 --ep-ms 300 --batch 64 --seg 200 --lr 1e-3 --iters 30000 --eval-every 5000 --bank-every 5000 --dagger-every 2500 --dagger-start 5000 --dagger-n 256 --dagger-cap 1024 --dagger-frac 0.5 --device cuda
+iv --io vi --tag vi_relu_dg_s2 --seed 2 --act relu --whh-init rand --eps0 0.5 --bank 256 --hard 256 --hard-set v3 --hard-frac 0.5 --ep-ms 300 --batch 64 --seg 200 --lr 1e-3 --iters 30000 --eval-every 5000 --bank-every 5000 --dagger-every 2500 --dagger-start 5000 --dagger-n 256 --dagger-cap 1024 --dagger-frac 0.5 --device cuda

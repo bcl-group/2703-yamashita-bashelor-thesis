@@ -319,6 +319,58 @@ def run_iv(net, I_np, rest_ms=20.0):
     return out.cpu().numpy()
 
 
+def roll_vi(net, I):
+    """
+    入力 [V, I]・出力 ΔV の RNN（vi）を，出力を V に足して NN に戻しながら回す．
+    I: (B, L) torch（DEV）-> Vin: (B, L+1) float64．Vin[:, k] が k ステップ目の入力の V，Vin[:, 0] = 静止電位
+    V の足し算と保持は float64（半精度・float32 の丸めで小さな ΔV が消えないように）．V は [-100, 60] mV に制限
+    """
+    B, L = I.shape
+    dt_ = net.im.dtype
+    hs = net.zeros(B, dt_)
+    V = torch.full((B,), hi.H_.V_REST, dtype=torch.float64)
+    Vin = torch.empty(B, L + 1, dtype=torch.float64)
+    Vin[:, 0] = V
+    with torch.no_grad():
+        for k in range(L):
+            x = torch.stack([V.to(dt_), I[:, k].to(dt_)], 1)
+            hs = net._step((x - net.im) / net.is_, hs)
+            dv = (net.out(hs[-1]) * net.os_ + net.om)[:, 0]
+            V = (V + dv.double()).clamp(-100.0, 60.0)
+            Vin[:, k + 1] = V
+    return Vin
+
+
+def run_vi(net, I_np, rest_ms=20.0):
+    # vi で V を作る（run_iv と同じ約束）。最初に rest_ms だけ I = 0 を入れ，V も戻しながら回す
+    B, N = I_np.shape
+    R = int(rest_ms / hi.DT)
+    I = torch.from_numpy(I_np).to(hi.DEV).double()
+    I = torch.cat([torch.zeros(B, R, dtype=I.dtype), I[:, :N - 1]], 1)
+    return roll_vi(net, I)[:, R + 1:].cpu().numpy()
+
+
+def run_io(net, I_np):
+    return run_vi(net, I_np) if net.cfg['d_in'] == 2 else run_iv(net, I_np)
+
+
+def expert_dv(I, Vin):
+    """
+    DAgger の正解．HH の V を Vin に固定したまま（電圧固定），ゲートだけを HH の式で進め，
+    各時刻の状態 (Vin(k), g(k), I(k)) での HH の 1 ステップの ΔV を返す．
+    I: (B, L)，Vin: (B, ≥L) -> ΔV*: (B, L) float64．Vin が HH 自身の軌道なら V(k+1) - V(k) と一致する
+    """
+    B, L = I.shape
+    g = torch.tensor(hi.H_.steady_state_gates(hi.H_.V_REST), dtype=torch.float64).repeat(B, 1)
+    out = torch.empty(B, L, dtype=torch.float64)
+    I = I.double()
+    for k in range(L):
+        V = Vin[:, k].double()
+        out[:, k] = hi.d_V(g, V, I[:, k])
+        g = (g + hi.d_gates(hi.rates(V), g)).clamp(0.0, 1.0)
+    return out
+
+
 def iv(a):
     """
     入力 I だけ・出力 ΔV だけの RNN 1 個（cell='mlpr'，活性化関数は --act）。V もゲートも NN に入れず，隠れ状態 z1 が持つ。
@@ -332,6 +384,13 @@ def iv(a):
       3. 損失 = ΔV の相対誤差の Huber（下限 rel mV．Markov MLP と同じ）
                + v_lam × 累積した V の誤差の Huber（尺度 vs mV）
     検証 32 本で eval_every ごとに採点し，最良を results/hh_improve/<tag>.pt に保存．最後にテスト 26 本で採点する
+
+    --io vi（12/11）: 入力を標準化した [V, I]，出力を ΔV にする．シミュレーションでは V(t+1) = V(t) + ΔV(t) を NN に戻す
+      （roll_vi．V の足し算と保持は float64）．ゲートは NN に入れず隠れ状態が持つ．損失は ΔV の相対誤差だけ
+      教師強制: 入力の V は HH の V，正解は HH の ΔV
+      DAgger（--dagger-every > 0）: dagger_start 回目から dagger_every 回ごとに，今のモデルを戻して回した V の系列を作り，
+        正解を「HH の V をその系列に固定し，ゲートだけ HH の式で進めたとき」の各時刻の ΔV にして在庫に足す（expert_dv）．
+        バッチの dagger_frac を在庫から取る
     """
     import time
     assert a.seg > 0 and a.batch > 0, '--seg と --batch は正の整数'
@@ -349,9 +408,13 @@ def iv(a):
         V_, _ = hi.hh_sim(I_)                                                    # (本数, N+1)
         return I_.float(), V_.float()
 
+    vi = a.io == 'vi'
     bI, bV = make_bank()
-    net = NetR(1, a.H, a.layers, 1, cell='mlpr', act=a.act)
-    net.set_scalers(bI.reshape(-1, 1), (bV[:, 1:] - bV[:, :-1]).reshape(-1, 1))
+    net = NetR(2 if vi else 1, a.H, a.layers, 1, cell='mlpr', act=a.act)
+    if vi:
+        net.set_scalers(torch.stack([bV[:, :-1], bI], -1).reshape(-1, 2), (bV[:, 1:] - bV[:, :-1]).reshape(-1, 1))
+    else:
+        net.set_scalers(bI.reshape(-1, 1), (bV[:, 1:] - bV[:, :-1]).reshape(-1, 1))
     if a.no_std:
         # 入力 I も出力 ΔV も物理単位のまま NN に通す（損失は ΔV の相対誤差と V の誤差なので，重みは変わらない）
         with torch.no_grad():
@@ -375,7 +438,7 @@ def iv(a):
     def evaluate(it):
         nonlocal best
         net.double()
-        r = hi.hb.score(lambda I_: run_iv(net, I_), '{} it {} val'.format(a.tag, it), val=True)
+        r = hi.hb.score(lambda I_: run_io(net, I_), '{} it {} val'.format(a.tag, it), val=True)
         net.float()
         # 選ぶのはランプと正弦波を除いた検証 17 本で（12/10）
         k = [x for x in r['rows'] if _kept(x['name'])]
@@ -393,16 +456,47 @@ def iv(a):
         json.dump(log, open(os.path.join(hi.OUT_DIR, a.tag + '.json'), 'w', encoding='utf-8'),
                   ensure_ascii=False, indent=0)
 
+    # vi の DAgger の在庫: 今のモデルを戻して回した V の系列（入力）と，電圧固定の HH での正しい ΔV（正解）
+    dI, dVin, dT = [], [], []
+
+    def dagger_round(it):
+        n_h = int(round(a.dagger_n * a.hard_frac)) if a.hard > 0 else 0
+        I_ = hi.gen_current(a.dagger_n - n_h, N - R, rng)
+        if n_h:
+            I_ = torch.cat([I_, hi.gen_hard_set(n_h, N - R, rng, a.hard_set)])
+        I_ = torch.cat([torch.zeros(I_.shape[0], R, dtype=I_.dtype), I_], 1).to(hi.DEV)
+        Vin = roll_vi(net, I_.float())[:, :N]                                    # (本数, N)
+        T = expert_dv(I_, Vin)
+        Vhh, _ = hi.hh_sim(I_)
+        rmse = float(((Vin - Vhh[:, :N]) ** 2).mean().sqrt())
+        pin = float(((Vin <= -99.9) | (Vin >= 59.9)).double().mean())
+        dI.append(I_.float()); dVin.append(Vin.float()); dT.append(T.float())
+        while sum(x.shape[0] for x in dI) > a.dagger_cap:                        # 古いものから捨てる
+            dI.pop(0); dVin.pop(0); dT.pop(0)
+        print('  DAgger it {}: {} 本を追加（在庫 {} 本）．戻して回した V と HH の RMSE {:.2f} mV，上下限に張り付いた割合 {:.3f}'.format(
+            it, I_.shape[0], sum(x.shape[0] for x in dI), rmse, pin), flush=True)
+        log.setdefault('dagger', []).append({'it': it, 'rmse': rmse, 'pinned': pin})
+
     evaluate(0)
     it = 0
     while it < a.iters:
-        # batch 本の軌道を選ぶ（nb_h 本は苦手な電流から）
+        # batch 本の軌道を選ぶ（nb_h 本は苦手な電流から）．vi では nb_d 本を DAgger の在庫から
+        nb_d = int(round(a.batch * a.dagger_frac)) if (vi and dI) else 0
+        nb_n = a.batch - nb_d
+        nb_hh = min(nb_h, nb_n)
         n_norm = bI.shape[0] - (a.hard if a.hard > 0 else 0)
-        idx = np.concatenate([rng.integers(0, n_norm, size=a.batch - nb_h),
-                              rng.integers(n_norm, bI.shape[0], size=nb_h)])
+        idx = np.concatenate([rng.integers(0, n_norm, size=nb_n - nb_hh),
+                              rng.integers(n_norm, bI.shape[0], size=nb_hh)])
         idx = torch.from_numpy(idx).to(hi.DEV)
         I_b, V_b = bI[idx], bV[idx]
         dV_b = V_b[:, 1:] - V_b[:, :-1]                                           # (batch, N)
+        Vin_b = V_b[:, :-1]
+        if nb_d:
+            cI, cV, cT = torch.cat(dI), torch.cat(dVin), torch.cat(dT)
+            j = torch.from_numpy(rng.integers(0, cI.shape[0], size=nb_d)).to(hi.DEV)
+            I_b = torch.cat([I_b, cI[j]])
+            Vin_b = torch.cat([Vin_b, cV[j]])
+            dV_b = torch.cat([dV_b, cT[j]])
         hs = net.zeros(a.batch, torch.float32)
         Vh = V_b[:, 0].clone()
         for c in range(0, N, a.seg):
@@ -410,7 +504,11 @@ def iv(a):
                 break
             for gr in opt.param_groups:
                 gr['lr'] = hi.lr_at(it, a.iters, a.lr)
-            u = (I_b[:, c:c + a.seg, None] - net.im) / net.is_
+            if vi:
+                x = torch.stack([Vin_b[:, c:c + a.seg], I_b[:, c:c + a.seg]], -1)
+                u = (x - net.im) / net.is_
+            else:
+                u = (I_b[:, c:c + a.seg, None] - net.im) / net.is_
             ys = []
             for k in range(u.shape[1]):
                 hs = net._step(u[:, k], hs)
@@ -419,9 +517,14 @@ def iv(a):
             t_ = dV_b[:, c:c + a.seg]
             e0 = (dv - t_) / t_.abs().clamp(min=a.rel)
             l_dv = nn.functional.huber_loss(e0, torch.zeros_like(e0), delta=1.0)
-            Vc = Vh[:, None] + torch.cumsum(dv, 1)                                 # 累積した V
-            ev = (Vc - V_b[:, c + 1:c + 1 + dv.shape[1]]) / a.vs
-            l_v = nn.functional.huber_loss(ev, torch.zeros_like(ev), delta=1.0)   # v_lam = 0 でも記録はする
+            if vi:
+                # vi は V を入力に入れる（教師強制か DAgger の V）ので，累積した V の項は使わない
+                Vc = Vh[:, None].expand(-1, dv.shape[1])
+                l_v = torch.zeros((), device=dv.device)
+            else:
+                Vc = Vh[:, None] + torch.cumsum(dv, 1)                             # 累積した V
+                ev = (Vc - V_b[:, c + 1:c + 1 + dv.shape[1]]) / a.vs
+                l_v = nn.functional.huber_loss(ev, torch.zeros_like(ev), delta=1.0)   # v_lam = 0 でも記録はする
             loss = l_dv + a.v_lam * l_v
             opt.zero_grad()
             loss.backward()
@@ -439,10 +542,12 @@ def iv(a):
                 evaluate(it)
             if it % a.bank_every == 0:
                 bI, bV = make_bank()
+            if vi and a.dagger_every > 0 and it >= a.dagger_start and it % a.dagger_every == 0 and it < a.iters:
+                dagger_round(it)
     hi.Net = NetR
     net = hi.load_net(path)
     log['best'] = best
-    log['test'] = hi.hb.score(lambda I_: run_iv(net, I_), '{} (val best it {})'.format(a.tag, best[2]))
+    log['test'] = hi.hb.score(lambda I_: run_io(net, I_), '{} (val best it {})'.format(a.tag, best[2]))
     log['test_norms'] = norms(net)
     log['sec'] = time.time() - t0
     json.dump(log, open(os.path.join(hi.OUT_DIR, a.tag + '.json'), 'w', encoding='utf-8'),
@@ -501,7 +606,7 @@ def iv_outputs(net, a, log):
     net = net.double()
     for set_name, val in (('val', True), ('test', False)):
         names, I, Vt, lens = hi.hb.reference(val)
-        Vp = run_iv(net, I)
+        Vp = run_io(net, I)
         res = hi.hb.score(lambda _: Vp, None, val=val)
         Vp_list = [np.concatenate([[hi.H_.V_REST], Vp[i, :lens[i] - 1]]) for i in range(len(names))]
         Vt_list = [np.concatenate([[hi.H_.V_REST], np.asarray(Vt[i])]) for i in range(len(names))]
@@ -522,7 +627,7 @@ def iv_outputs(net, a, log):
             ax[0].set_ylim(*I_LIM)
             ax[0].set_ylabel('I [µA/cm²]')
             ax[1].plot(t, Vt_list[i][::st], color='black', lw=0.8, label='HH')
-            ax[1].plot(t, Vp_list[i][::st], color='#eb6834', lw=0.8, ls='--', label='RNN（入力 I・出力 ΔV）')
+            ax[1].plot(t, Vp_list[i][::st], color='#eb6834', lw=0.8, ls='--', label='RNN（入力 V・I・出力 ΔV）' if net.cfg['d_in'] == 2 else 'RNN（入力 I・出力 ΔV）')
             ax[1].set_ylim(*V_LIM)
             ax[1].set_ylabel('V [mV]')
             ax[1].set_xlabel('時刻 [ms]')
@@ -543,6 +648,13 @@ def main():
     ap.add_argument('--v-lam', type=float, default=0.1, help='iv: 累積した V の誤差の重み')
     ap.add_argument('--vs', type=float, default=1.0, help='iv: V の誤差の尺度 [mV]')
     ap.add_argument('--whh-init', default='rand', choices=['rand', 'eye'], help='iv: W_hh の初期値 eps0 R か eps0 I')
+    ap.add_argument('--io', default='iv', choices=['iv', 'vi'],
+                    help='iv: 入力 I・出力 ΔV（V を戻さない）．vi: 入力 V・I・出力 ΔV（V を NN に戻す．DAgger を使える）')
+    ap.add_argument('--dagger-every', type=int, default=0, help='vi: DAgger の在庫を足す間隔（0 なら教師強制だけ）')
+    ap.add_argument('--dagger-start', type=int, default=5000, help='vi: DAgger を始める学習の回数')
+    ap.add_argument('--dagger-n', type=int, default=256, help='vi: 1 回の DAgger で足す軌道の本数')
+    ap.add_argument('--dagger-cap', type=int, default=1024, help='vi: DAgger の在庫の上限（本）')
+    ap.add_argument('--dagger-frac', type=float, default=0.5, help='vi: 1 バッチのうち DAgger の在庫から取る割合')
     # pre（系列版の摂動事前学習）
     ap.add_argument('--init', default='mm_rel', choices=['mm_rel', 'scratch'])
     ap.add_argument('--cell', default='mlpr', choices=['mlpr', 'mlp'])

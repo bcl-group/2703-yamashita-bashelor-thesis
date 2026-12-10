@@ -84,3 +84,30 @@ uv run python -X utf8 experiments/mlp3/evaluate.py results/hh_improve/m3_hdf_s0 
 | D RNN 3 個 | `experiments/hh_surrogate/hh_rnn3.py`、`hh_serial.py`、`hh_modular.py` | `results/hh_rnn3/`、`results/hh_serial*/`、`results/hh_modular*/` |
 | C MLP 3 個（旧） | `experiments/hh_surrogate/hh_improve.py mlp3` | `results/hh_improve/m3_*` |
 | Traub | `experiments/traub_surrogate/` | `results/traub_*` |
+
+## ブロック 2・3 を 1 個の RNN にしたモデル
+
+ブロック 1 の ReLU MLP が膜電位から速度定数 αβ を計算する．
+Elman 型 RNN は `[αβ (6), m, h, n, V, I]` を受け取り，`[Δm, Δh, Δn, ΔV]` を返す．
+隠れ層は幅 128 の 2 段で，第 1 層の出力だけを次のステップの第 1 層に戻す．
+再帰重みの各要素の初期標準偏差は `eps0 / sqrt(H)` で，`--eps0` の既定値は 0.5．
+閉ループでは 0.01 ms ごとに増分を加え，膜電位は −100〜60 mV，ゲートは 0〜1 に制限する．
+
+通常電流と苦手な電流 v3 の HH 軌道で教師強制を行う．
+各バッチは同じ軌道から連続する最大 `--win` 区間（既定 8，ジョブでは 64）を順に読み，`--seg` ステップごとに隠れ状態を引き継いで勾配を切る．
+DAgger では現在のモデルを閉ループで回し，訪問した各状態と電流から HH の式で増分を再計算する．
+在庫は `--dagger-capacity` 本まで保持し，古い軌道から捨てる．以降は既定でバッチの半分を在庫から取る．
+入出力の平均・標準偏差は教師軌道から一度だけ求める．`--no-std` でも損失には同じ出力の標準偏差を使う．
+ゲート 3 成分の平均二乗誤差，膜電位の二乗誤差，速度定数 6 成分の平均二乗誤差を同じ重みで足す．
+検証のランプ・正弦波を除いた 17 本について，完全一致数，平均一致率の順で最良の重みを選ぶ．
+
+サーバではリポジトリのルートで次を実行する．GPU 1 枚につき 1 本ずつ実行する．
+
+```bash
+mkdir -p results/mlp3
+CUDA_VISIBLE_DEVICES=0 TRAIN=experiments/mlp3/train_b23rnn.py nohup bash experiments/mlp3/run_server.sh experiments/mlp3/jobs/m3_b23rnn.txt 1 > results/mlp3/run_b23rnn.out 2>&1 &
+```
+
+結果は `results/mlp3/<tag>/`，ログは `results/mlp3/logs/<tag>.log` に保存する．
+`model.pt` に最良の重みとモデル構成を保存し，検証 32 本・テスト 26 本の採点と応答を出力する．
+損失 CSV の `loss_b2`，`loss_b3` はそれぞれ共有 RNN のゲートと膜電位の損失を示す．
