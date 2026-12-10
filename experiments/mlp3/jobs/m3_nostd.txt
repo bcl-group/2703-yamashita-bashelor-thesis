@@ -1,0 +1,6 @@
+# 標準化なし（12/10）．比べる相手は m3_v2f05d_h4k_b16k（SiLU，標準化あり）の seed 0〜2
+# --no-std: 各ブロックの入出力の標準化を外す（平均 0，標準偏差 1）．損失の重み（1/出力の標準偏差）は標準化ありと同じ
+# 目的: Tensor Core に載せるときに標準化の計算を省けるか．RNN 1 個・MLP 1 個の標準化なし（results/hh_improve/ns_*）は 10,000 回で一度も発火しなかった
+--tag m3_v2f05d_h4k_b16k_nostd_s0 --seed 0 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --no-std
+--tag m3_v2f05d_h4k_b16k_nostd_s1 --seed 1 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --no-std
+--tag m3_v2f05d_h4k_b16k_nostd_s2 --seed 2 --hard-set v2 --hard 4096 --hard-frac 0.5 --no-sfeat --x32 --pre-batch 16384 --no-std

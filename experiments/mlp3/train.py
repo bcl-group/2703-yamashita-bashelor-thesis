@@ -119,6 +119,16 @@ def set_scalers(model, X, rng):
     model.b1.set_scalers(V[:, None].float(), ab.float())
     model.b2.set_scalers(torch.cat([ab, g], 1).float(), hh.d_gates(ab, g).float())
     model.b3.set_scalers(torch.cat([g, V[:, None], I[:, None]], 1).float(), hh.d_V(g, V, I)[:, None].float())
+    # 損失の重み（1/出力の標準偏差）。--no-std でもこの値を使い，モデルの入出力の標準化だけを外す
+    for b in model.blocks:
+        b.lsc = b.os_.clone()
+
+
+def drop_scalers(model):
+    # --no-std: 入出力を物理単位のまま MLP に通す（平均 0，標準偏差 1 にする。損失の重み lsc は残す）
+    with torch.no_grad():
+        for b in model.blocks:
+            b.im.zero_(); b.is_.fill_(1.0); b.om.zero_(); b.os_.fill_(1.0)
 
 
 def losses(model, x, a):
@@ -128,8 +138,8 @@ def losses(model, x, a):
     y1 = model.b1(V[:, None].float())
     y2 = model.b2(torch.cat([ab, g], 1).float())
     y3 = model.b3(torch.cat([g, V[:, None], I[:, None]], 1).float())
-    l1 = (((y1 - ab.float()) / model.b1.os_) ** 2).mean()
-    l2 = (((y2 - hh.d_gates(ab, g).float()) / model.b2.os_) ** 2).mean()
+    l1 = (((y1 - ab.float()) / model.b1.lsc) ** 2).mean()
+    l2 = (((y2 - hh.d_gates(ab, g).float()) / model.b2.lsc) ** 2).mean()
     t3 = hh.d_V(g, V, I).float()
     if a.pre_rel > 0:
         e3 = (y3[:, 0] - t3) / t3.abs().clamp(min=a.pre_rel)
@@ -151,7 +161,7 @@ def losses(model, x, a):
         else:
             l3 = nn.functional.huber_loss(e3, torch.zeros_like(e3), delta=1.0)
     else:
-        l3 = (((y3[:, 0] - t3) / model.b3.os_[0]) ** 2).mean()
+        l3 = (((y3[:, 0] - t3) / model.b3.lsc[0]) ** 2).mean()
     return l1, l2, l3
 
 
@@ -200,6 +210,8 @@ def train(a, run_dir):
     X, hard_rng = collect_states(a, rng, xdt)
     model = MLP3(a.H, a.layers, a.act, a.sfeat)
     set_scalers(model, X, rng)
+    if a.no_std:
+        drop_scalers(model)
     model = model.float()
     opt = torch.optim.Adam(model.parameters(), lr=a.pre_lr)
     val_ref = es.reference('val')
@@ -272,6 +284,8 @@ def main():
     p.add_argument('--layers', type=int, default=2, help='各ブロックの隠れ層の数')
     p.add_argument('--act', default='silu', choices=['silu', 'relu'])
     p.add_argument('--no-sfeat', dest='sfeat', action='store_false', help='ブロック 3 の積の特徴を使わない')
+    p.add_argument('--no-std', action='store_true',
+                   help='各ブロックの入出力の標準化をしない（損失の重みは標準化ありと同じ 1/出力の標準偏差）')
     # 状態の集め方
     p.add_argument('--bank', type=int, default=2048, help='通常の電流の本数')
     p.add_argument('--ep-ms', type=float, default=100.0, help='通常の電流 1 本の長さ [ms]')
