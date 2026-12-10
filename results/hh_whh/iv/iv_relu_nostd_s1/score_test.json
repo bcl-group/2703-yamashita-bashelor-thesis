@@ -1,0 +1,269 @@
+{
+"label": null,
+"n100": 0,
+"mean": 0.0,
+"gamma": 0.0,
+"rows": [
+{
+"name": "step 10 (50-150ms)",
+"spikes": [
+7,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 40.906477997721716
+},
+{
+"name": "step 5 (50-250ms)",
+"spikes": [
+1,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 37.95082606927886
+},
+{
+"name": "step 30 1ms",
+"spikes": [
+1,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 36.78644136777149
+},
+{
+"name": "step -5 (50-150ms)",
+"spikes": [
+1,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 33.90857112954266
+},
+{
+"name": "const 2.5",
+"spikes": [
+1,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 37.616259706216226
+},
+{
+"name": "const 5",
+"spikes": [
+1,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 39.02000059508154
+},
+{
+"name": "const 7",
+"spikes": [
+18,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 48.88375141287232
+},
+{
+"name": "const 10",
+"spikes": [
+21,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 50.640098722809434
+},
+{
+"name": "const 20",
+"spikes": [
+26,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 52.901935250305336
+},
+{
+"name": "ramp 0-20",
+"spikes": [
+1,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 40.427115805084306
+},
+{
+"name": "ramp 0-30",
+"spikes": [
+17,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 45.42791720601808
+},
+{
+"name": "sin 5Hz 5±5",
+"spikes": [
+6,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 40.514505628906576
+},
+{
+"name": "sin 10Hz 7.5±7.5",
+"spikes": [
+16,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 43.81182068908119
+},
+{
+"name": "sin 50Hz 10±10",
+"spikes": [
+15,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 47.82696139717696
+},
+{
+"name": "pulse 10/1ms/10ms",
+"spikes": [
+15,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 46.73924252126718
+},
+{
+"name": "pulse 20/25ms/50ms",
+"spikes": [
+18,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 48.269549426569036
+},
+{
+"name": "pulse 40/0.5ms/20ms",
+"spikes": [
+15,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 46.730937300146294
+},
+{
+"name": "random step -5~20/20ms",
+"spikes": [
+24,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 46.62414099546672
+},
+{
+"name": "random step 0~20/10ms",
+"spikes": [
+31,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 49.43804228249439
+},
+{
+"name": "random pulse 5ms",
+"spikes": [
+15,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 42.45221753002827
+},
+{
+"name": "random pulse 1ms 0~40",
+"spikes": [
+6,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 38.132356533003126
+},
+{
+"name": "OU 5±3",
+"spikes": [
+25,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 47.260902501241084
+},
+{
+"name": "OU 10±3",
+"spikes": [
+34,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 50.378358613700904
+},
+{
+"name": "OU 7±5 (tau 5ms)",
+"spikes": [
+27,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 47.93222513036603
+},
+{
+"name": "level+OU",
+"spikes": [
+72,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 50.899216862058175
+},
+{
+"name": "munechika train",
+"spikes": [
+85,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 44.9179261947655
+}
+],
+"sec": 9.5367431640625e-07
+}

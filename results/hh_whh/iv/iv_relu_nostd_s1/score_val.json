@@ -1,0 +1,329 @@
+{
+"label": null,
+"n100": 3,
+"mean": 0.09375,
+"gamma": 0.09375,
+"rows": [
+{
+"name": "v step 7 (50-250ms)",
+"spikes": [
+12,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 44.70054195913046
+},
+{
+"name": "v const 6",
+"spikes": [
+2,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 40.106924985092014
+},
+{
+"name": "v const 6.5",
+"spikes": [
+17,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 48.24990760071312
+},
+{
+"name": "v const 8",
+"spikes": [
+19,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 49.458322478245144
+},
+{
+"name": "v const 15",
+"spikes": [
+24,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 52.1088621010253
+},
+{
+"name": "v ramp 0-15",
+"spikes": [
+0,
+0
+],
+"match": 1.0,
+"gamma": 1.0,
+"rmse": 39.27293512461851
+},
+{
+"name": "v ramp 0-25",
+"spikes": [
+10,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 43.32022283118756
+},
+{
+"name": "v sin 8Hz 6±6",
+"spikes": [
+4,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 39.91262586615335
+},
+{
+"name": "v sin 20Hz 8±8",
+"spikes": [
+13,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 46.360999750554704
+},
+{
+"name": "v pulse 15/1ms/15ms",
+"spikes": [
+20,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 49.98886949555159
+},
+{
+"name": "v random step -5~20",
+"spikes": [
+24,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 46.33380916369186
+},
+{
+"name": "v random step 0~20",
+"spikes": [
+31,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 49.497428891034325
+},
+{
+"name": "v random pulse 5ms",
+"spikes": [
+15,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 42.35032446971939
+},
+{
+"name": "v OU 6±3",
+"spikes": [
+28,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 48.267097069259904
+},
+{
+"name": "v OU 8±4",
+"spikes": [
+32,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 49.76005763367594
+},
+{
+"name": "v OU 7±5 (tau 5ms)",
+"spikes": [
+28,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 48.49916341432904
+},
+{
+"name": "v level+OU",
+"spikes": [
+74,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 51.11395524118422
+},
+{
+"name": "v ramp 0-12 (800ms)",
+"spikes": [
+0,
+0
+],
+"match": 1.0,
+"gamma": 1.0,
+"rmse": 38.61439604459313
+},
+{
+"name": "v ramp 0-18 (500ms)",
+"spikes": [
+0,
+0
+],
+"match": 1.0,
+"gamma": 1.0,
+"rmse": 39.850002626680975
+},
+{
+"name": "v ramp 0-22 (1000ms)",
+"spikes": [
+15,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 42.35272036433334
+},
+{
+"name": "v ramp 0-28 (300ms)",
+"spikes": [
+10,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 45.21399888618448
+},
+{
+"name": "v ramp 25-0 (500ms)",
+"spikes": [
+29,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 48.32012970904345
+},
+{
+"name": "v ramp-hold 16 (400ms)",
+"spikes": [
+21,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 44.67764862705715
+},
+{
+"name": "v ramp-hold 24 (250ms)",
+"spikes": [
+38,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 49.53878087805175
+},
+{
+"name": "v sin 3Hz 8±8",
+"spikes": [
+13,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 42.168998933935306
+},
+{
+"name": "v sin 6Hz 7±5",
+"spikes": [
+6,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 40.924250450674805
+},
+{
+"name": "v sin 12Hz 6±6",
+"spikes": [
+13,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 42.63300074703191
+},
+{
+"name": "v sin 15Hz 8±6",
+"spikes": [
+14,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 44.75151049834383
+},
+{
+"name": "v const 5.5",
+"spikes": [
+1,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 39.27106138653239
+},
+{
+"name": "v const 7.5",
+"spikes": [
+19,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 49.318924438388684
+},
+{
+"name": "v const 9",
+"spikes": [
+20,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 50.04361545823176
+},
+{
+"name": "v step 6.5 (100-400ms)",
+"spikes": [
+17,
+0
+],
+"match": 0.0,
+"gamma": 0.0,
+"rmse": 43.40079652023894
+}
+],
+"sec": 1.1920928955078125e-06
+}
