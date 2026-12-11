@@ -1,0 +1,5 @@
+# RNN 1 個（全部の変数を戻す）のやり直し（12/11）．jobs_rnn1_v3relu は学習量が MLP 3 個（m3_v3_relu）の約 1/22 だった
+# そろえた点：1 回 16384 状態（512 系列 × 損失に入れる 32 ステップ）× 110000 回，苦手な電流 4096 本，DAgger 3 回（50000・70000・90000 回目），
+#   バッチの内訳（苦手 約 93%，うち DAgger 約 2.5%）．雑音と ΔV の相対誤差は前から同じ．検証は 5000 回ごと
+# そろっていない点：苦手な電流 1 本は 1 s（MLP 3 個は 3 s を 10 ステップごと）．m3_b23rnn_v2 と同じ
+pre --tag rnn1_v2_s0 --seed 0 --init scratch --cell mlpr --act relu --eps0 0.1 --H 128 --layers 2 --L 36 --burn 4 --batch 512 --bank 2048 --bank-every 1000000 --ep-ms 100 --hard 4096 --hard-ms 1000 --hard-set v3 --hard-frac 0.93 --iters 110000 --lr 1e-3 --eval-every 5000 --dagger-start 50000 --dagger-every 20000 --dagger-n 256 --dagger-ms 1000 --dagger-cap 768 --dagger-frac 0.025 --kept --device cuda

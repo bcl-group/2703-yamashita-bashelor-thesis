@@ -233,6 +233,15 @@ def pre(a):
         s_ = torch.from_numpy(rng.integers(0, N_ - a.L, size=n_)).to(hi.DEV)
         return X_[b_[:, None], s_[:, None] + ar].clone()
 
+    def teacher(I_, chunk=1024):
+        # 電流 I_ (本数, N_) の HH の軌道 (本数, N_, 5) float32．メモリを抑えるため chunk 本ずつ回して詰める
+        X_ = torch.empty(*I_.shape, 5, dtype=torch.float32, device=hi.DEV)
+        for c in range(0, I_.shape[0], chunk):
+            V_, G_ = hi.hh_sim(I_[c:c + chunk])
+            X_[c:c + chunk, :, 0], X_[c:c + chunk, :, 1:4], X_[c:c + chunk, :, 4] = V_[:, :-1], G_[:, :-1], I_[c:c + chunk]
+            del V_, G_
+        return X_
+
     Xd = []                                  # DAgger の在庫: (本数, Nd, 5) float32 のリスト
     Nd = int(a.dagger_ms / hi.DT)
 
@@ -248,19 +257,14 @@ def pre(a):
 
     evaluate(0)
     for it in range(a.iters):
-        if a.dagger_every > 0 and it >= a.dagger_start and it % a.dagger_every == 0:
+        if a.dagger_every > 0 and it >= a.dagger_start and (it - a.dagger_start) % a.dagger_every == 0:
             dagger_round(it)
         if it % a.bank_every == 0:
-            bI = hi.gen_current(a.bank, N, rng)
-            bV, bG = hi.hh_sim(bI)
-            X = torch.cat([bV[:, :-1, None], bG[:, :-1], bI[..., None]], -1)   # (bank, N, 5) float64
-            del bV, bG
+            X = teacher(hi.gen_current(a.bank, N, rng))                        # (bank, N, 5)
             if nb_h > 0:
                 # 苦手な電流（A・C の第 9 ラウンドと同じ gen_hard_v2 など）の軌道の在庫 (hard, Nh, 5)
-                hI = hi.gen_hard_set(a.hard, Nh, rng, a.hard_set)
-                hV, hG = hi.hh_sim(hI)
-                Xh = torch.cat([hV[:, :-1, None], hG[:, :-1], hI[..., None]], -1)
-                del hV, hG
+                Xh = None
+                Xh = teacher(hi.gen_hard_set(a.hard, Nh, rng, a.hard_set))
         for gr in opt.param_groups:
             gr['lr'] = hi.lr_at(it, a.iters, a.lr)
         nb_d = int(round(a.batch * a.dagger_frac)) if Xd else 0                 # DAgger の在庫から取る窓の本数
@@ -271,7 +275,8 @@ def pre(a):
         if nb_d > 0:
             # 在庫の各回から，本数に比例して取る（在庫を 1 つのテンソルにつなぐとメモリが 2 倍要るので，回を選んでから窓を切る）
             c_ = np.bincount(rng.integers(0, len(Xd), size=nb_d), minlength=len(Xd))
-            x = torch.cat([x] + [windows(xd, int(c), Nd).double() for xd, c in zip(Xd, c_) if c > 0])
+            x = torch.cat([x] + [windows(xd, int(c), Nd) for xd, c in zip(Xd, c_) if c > 0])
+        x = x.double()
         mask = (torch.rand(a.batch, 1, 1, dtype=x.dtype) < 0.5).to(x.dtype)
         off_v = a.sv * torch.randn(a.batch, 1, 1, dtype=x.dtype)
         off_g = a.sg * torch.randn(a.batch, 1, 3, dtype=x.dtype)
@@ -298,6 +303,8 @@ def pre(a):
         nn.utils.clip_grad_norm_(net.parameters(), 1.0)
         opt.step()
         log['loss'].append(loss.item())
+        if not np.isfinite(log['loss'][-1]):     # 発散したらそこで止める
+            raise FloatingPointError('it {} で損失が非有限値になった'.format(it + 1))
         if (it + 1) % 500 == 0:
             log.setdefault('loss_parts', []).append((it + 1, *torch.stack(part_sum).mean(0).tolist()))
             part_sum.clear()
